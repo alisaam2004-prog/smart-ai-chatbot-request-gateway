@@ -848,7 +848,7 @@ function runProcessor(){
     if (!ordered.length){ processorOn = false; servingId = null; renderQueue(); return; }
     var item = ordered[0];
     servingId = item.id; item.status = "serving"; renderQueue();
-    var wait = pq.length > 6 ? 150 : 680;      // drain faster under flood load
+    var wait = (item.fast || item.flood) ? 80 : (pq.length > 3 ? 80 : 450);  // seeded/flood drain 80ms/item; single prompt ~450ms
     setTimeout(function(){
       pq = pq.filter(function(x){ return x.id !== item.id; });
       servingId = null; renderQueue();
@@ -911,12 +911,12 @@ function submitRequest(user, prompt, opts){
     setTimeout(function(){
       if (opts.onResult) opts.onResult({status:"hit", id:id, user:user, prompt:prompt,
         answer:hit.answer, hits:hit.hits, latencyMs:2, rateCount:rate.count});
-    }, 90);
+    }, 25);   // cache hit: near-instant
     return;
   }
   var prio = opts.priority ? {priority:opts.priority, reason:opts.priorityReason || "assigned by gateway"}
                            : assignPriority(prompt);
-  var item = {id:id, user:user, prompt:norm(prompt), priority:prio.priority};
+  var item = {id:id, user:user, prompt:norm(prompt), priority:prio.priority, flood:!!opts.flood};
   var position = enqueue(item);
   logEvent("miss", "Request #" + id + " (User " + user + ") cache MISS: \"" + norm(prompt) +
     "\" queued at position " + position + " with priority P" + prio.priority);
@@ -1048,6 +1048,7 @@ function floodTest(){
   var btn = $("floodBtn"); btn.disabled = true; btn.textContent = "Flooding… watch the queue";
   var box = $("floodResult"); box.style.display = "block";
   var total = 30, sent = 0, accepted = 0, blocked = 0, served = 0;
+  rateWindows[999] = []; rateWindows[42] = [];   // fresh window so the demo is repeatable
   var topics = ["avl tree","heap","graph","hashing","recursion","sorting","queue","stack","trie","linked list"];
   function update(){
     box.innerHTML = "<b>Flood test running:</b> User #999 sent <b>" + sent + " / " + total + "</b> requests &middot; " +
@@ -1068,13 +1069,13 @@ function floodTest(){
             "the low-priority flood in the heap — exactly the benchmark behaviour behind the 621 blocked requests.";
           logEvent("info", "Flood test finished: " + accepted + " accepted, " + blocked + " blocked");
         }
-      }, 250);
+      }, 100);
       return;
     }
     sent++;
     var prompt = "flood request " + sent + ": explain " + topics[sent % topics.length] + " part " + sent;
     submitRequest(999, prompt, {
-      priority: 1, priorityReason: "flood traffic deprioritised", noCache: true,
+      priority: 1, priorityReason: "flood traffic deprioritised", noCache: true, flood: true,
       onQueued: function(){ accepted++; update(); },
       onResult: function(r){
         if (r.status === "blocked"){ blocked++; }
@@ -1082,7 +1083,7 @@ function floodTest(){
         update();
       }
     });
-    if (sent === 15){
+    if (sent === 10){
       submitRequest(42, "urgent: explain avl tree before exam", {
         onResult: function(r){
           logEvent("info", "Normal User 42 was served during the flood (priority P5 jumped the queue) — request #" + r.id);
@@ -1090,7 +1091,7 @@ function floodTest(){
       });
     }
     update();
-  }, 110);
+  }, 55);   // 30 requests sent in ~1.65s; whole flood finishes within ~3s
 }
 
 function resetDemo(){
@@ -1570,7 +1571,7 @@ function seedLiveQueue(){
   /* The exported waiting queue comes alive: highest priority served first. */
   arr(D.queue).forEach(function(q){
     var item = {id:Number(q.id) || nextReqId++, user:q.userId, prompt:q.prompt,
-                priority:Number(q.priority) || 1};
+                priority:Number(q.priority) || 1, fast:true};   // background demo items must not block the user
     item.onDone = function(it){
       logEvent("serve", "Exported request #" + it.id + " (User " + it.user + ", P" + it.priority +
         ") served from the priority queue");
