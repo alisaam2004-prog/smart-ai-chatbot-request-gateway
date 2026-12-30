@@ -1,0 +1,11 @@
+# compiled binaries
+gateway
+gateway.exe
+*.o
+*.obj
+*.exe
+x64/
+Debug/
+Release/
+.vs/
+*.user
