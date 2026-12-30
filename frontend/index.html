@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart AI Chatbot Request Gateway — DSA OEL Lab 2 | IIUI BSCS</title>
+<title>HexaCoders — Smart AI Chatbot Request Gateway | DSA OEL Lab 2</title>
 <style>
 :root{
   --bg:#f4f6f8; --surface:#ffffff; --surface-2:#f8fafc;
@@ -27,9 +27,9 @@ a{color:var(--accent);text-decoration:none}
 /* ---------- sidebar (nav) ---------- */
 nav{position:fixed;left:0;top:0;bottom:0;width:248px;z-index:40;background:var(--navy);
   color:#dbe6f2;display:flex;flex-direction:column}
-nav::before{content:"GATEWAY CONSOLE";display:block;padding:26px 24px 4px;font-size:15px;
-  font-weight:800;letter-spacing:.14em;color:#fff}
-nav::after{content:"DSA · Open-Ended Lab 2\A IIUI · BSCS 3rd";white-space:pre-line;display:block;
+nav::before{content:"HexaCoders";display:block;padding:26px 24px 4px;font-size:21px;
+  font-weight:800;letter-spacing:.01em;color:#fff}
+nav::after{content:"Smart AI Chatbot Request Gateway\A DSA · Open-Ended Lab 2\A IIUI · BSCS 3rd";white-space:pre-line;display:block;
   margin-top:auto;padding:18px 24px 24px;font-size:12px;line-height:1.7;color:#8fa9c4;
   border-top:1px solid rgba(255,255,255,.12)}
 nav .wrap{display:flex;flex-direction:column;gap:2px;padding:22px 14px;width:100%}
@@ -46,6 +46,7 @@ header{background:var(--surface);border-bottom:1px solid var(--border);padding:3
 h1{margin:10px 0 0;font-size:clamp(26px,3.4vw,36px);line-height:1.15;font-weight:800;letter-spacing:-.02em;color:var(--navy)}
 h1 br{display:none}
 h1 .grad{color:var(--navy)}
+.subtitle{margin:4px 0 0;font-size:clamp(17px,2vw,21px);font-weight:650;color:var(--accent);letter-spacing:-.01em}
 .lede{margin:10px 0 0;color:var(--muted);max-width:860px;font-size:15px}
 .lede b{color:#17202b}
 .idbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
@@ -307,14 +308,15 @@ footer b{color:var(--navy)}
 <header>
   <div class="wrap">
     <span class="eyebrow"><span class="dot"></span> Data Structures &middot; Open-Ended Lab 2 &middot; Live Dashboard</span>
-    <h1>Smart AI Chatbot<br><span class="grad">Request Gateway</span></h1>
+    <h1>HexaCoders</h1>
+    <p class="subtitle">Smart AI Chatbot Request Gateway</p>
     <p class="lede">One intelligent gateway in front of the AI model: repeated questions are answered instantly
       from an <b>LRU cache</b>, new requests wait in a <b>priority heap queue</b>, flooding users are
       <b>rate-limited</b>, and prompts are suggested from a <b>BST/AVL index</b> — so the expensive model is
       only called when it really has to be. Benchmarked on <b>50,000 requests</b>.</p>
     <div class="idbar">
-      <div class="idchip"><span class="avatar">SA</span><span><span class="k">Student</span><br>
-        <span class="v">Muhammad Sameer Ali &middot; 5112325020</span></span></div>
+      <div class="idchip"><span class="avatar">HC</span><span><span class="k">Group</span><br>
+        <span class="v">HexaCoders &middot; 6 Members</span></span></div>
       <div class="idchip"><span><span class="k">University</span><br>
         <span class="v">Ibadat International University Islamabad</span></span></div>
       <div class="idchip"><span><span class="k">Programme</span><br>
@@ -625,8 +627,8 @@ footer b{color:var(--navy)}
 
 <footer>
   <div class="wrap cols">
-    <span><b>Smart AI Chatbot Request Gateway</b> — Data Structures, Open-Ended Lab 2</span>
-    <span>Muhammad Sameer Ali &middot; Roll No. 5112325020 &middot; BSCS 3rd</span>
+    <span><b>HexaCoders</b> — Smart AI Chatbot Request Gateway, Data Structures Open-Ended Lab 2</span>
+    <span>Team: Muhammad Sameer Ali, Hammad Babar, M Abdullah, Musfira Ajmal, Saim Anwar, Muddasir Iqbal &middot; BSCS 3rd</span>
     <span>Ibadat International University Islamabad &middot; Instructor: Muhammad Usman Ghani</span>
     <span>Standalone dashboard: inline CSS/JS only, works offline. Loads <span class="mono">../data.json</span> when served, otherwise uses the embedded benchmark export.</span>
   </div>
