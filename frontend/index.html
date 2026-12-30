@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart AI Chatbot Request Gateway — DSA OEL Lab 2 | IIUI BSCS</title>
+<style>
+:root{
+  --bg:#060b16; --bg2:#0a1222; --card:rgba(255,255,255,.045); --card2:rgba(255,255,255,.07);
+  --line:rgba(148,184,255,.16); --line2:rgba(148,184,255,.28);
+  --ink:#e8eefb; --muted:#93a5c4; --faint:#64769a;
+  --cyan:#22d3ee; --blue:#3b82f6; --violet:#a78bfa; --green:#34d399; --amber:#fbbf24; --red:#fb7185;
+  --grad:linear-gradient(92deg,#22d3ee,#3b82f6 45%,#a78bfa);
+  --radius:18px; --shadow:0 18px 44px rgba(0,0,0,.42);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);line-height:1.55;
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  background:
+    radial-gradient(900px 480px at 12% -6%,rgba(34,211,238,.16),transparent 60%),
+    radial-gradient(900px 520px at 92% -4%,rgba(167,139,250,.17),transparent 60%),
+    radial-gradient(760px 560px at 50% 108%,rgba(59,130,246,.12),transparent 62%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 340px);}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(148,184,255,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(148,184,255,.045) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,transparent 560px);
+          mask-image:linear-gradient(180deg,#000 0,transparent 560px)}
+a{color:var(--cyan);text-decoration:none}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px;position:relative}
+.mono{font-family:Consolas,"SF Mono","Courier New",monospace}
+::selection{background:rgba(59,130,246,.45)}
+
+/* ---------- header ---------- */
+header{padding:44px 0 26px;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:800;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--cyan);border:1px solid rgba(34,211,238,.35);
+  background:rgba(34,211,238,.08);padding:6px 14px;border-radius:999px}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+h1{margin:18px 0 0;font-size:clamp(32px,5.4vw,58px);line-height:1.06;font-weight:850;letter-spacing:-.015em}
+h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{margin:16px 0 0;color:var(--muted);max-width:880px;font-size:16.5px}
+.lede b{color:var(--ink)}
+.idbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.idchip{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:13px;padding:9px 15px;backdrop-filter:blur(8px)}
+.idchip .k{font-size:10.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)}
+.idchip .v{font-weight:750;font-size:14.5px}
+.idchip .avatar{width:34px;height:34px;border-radius:10px;background:var(--grad);display:flex;align-items:center;
+  justify-content:center;font-weight:850;color:#04121f;font-size:13px;flex:none}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.badge{font-size:12.5px;font-weight:700;padding:5px 13px;border-radius:999px;border:1px solid var(--line2);
+  background:rgba(255,255,255,.05);color:var(--muted)}
+.badge b{color:var(--ink)}
+.badge.ok{border-color:rgba(52,211,153,.45);color:#a7f3d0;background:rgba(52,211,153,.09)}
+.badge.warn{border-color:rgba(251,191,36,.45);color:#fde68a;background:rgba(251,191,36,.08)}
+
+/* ---------- nav ---------- */
+nav{position:sticky;top:0;z-index:30;background:rgba(7,12,24,.82);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:9px;padding-bottom:9px;scrollbar-width:none}
+nav .wrap::-webkit-scrollbar{display:none}
+nav a{white-space:nowrap;padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:650;color:var(--muted);transition:.15s}
+nav a:hover{color:var(--ink);background:rgba(255,255,255,.07)}
+
+main{padding:30px 0 46px}
+section{margin:0 0 38px;scroll-margin-top:72px}
+.sec-head{display:flex;align-items:baseline;gap:13px;flex-wrap:wrap;margin-bottom:6px}
+h2.sec{font-size:24px;margin:0;font-weight:820;letter-spacing:-.01em}
+.sec-tag{font-size:11px;font-weight:850;letter-spacing:.1em;padding:4px 10px;border-radius:7px;
+  background:var(--grad);color:#04121f;text-transform:uppercase}
+.sec-tag.alt{background:rgba(167,139,250,.16);color:var(--violet);border:1px solid rgba(167,139,250,.4)}
+p.sec-note{margin:0 0 18px;color:var(--muted);font-size:14.5px;max-width:940px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:22px;backdrop-filter:blur(8px)}
+.card h3{margin:0 0 6px;font-size:16.5px;font-weight:780}
+.card .sub{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+.grid{display:grid;gap:18px}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-main{grid-template-columns:1.25fr 1fr}
+@media(max-width:980px){.grid-2,.grid-3,.grid-main{grid-template-columns:1fr}}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+@media(max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.kpis{grid-template-columns:1fr}}
+.kpi{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);transition:transform .2s,border-color .2s}
+.kpi:hover{transform:translateY(-3px);border-color:var(--line2)}
+.kpi::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--grad)}
+.kpi.green::before{background:linear-gradient(90deg,#059669,var(--green))}
+.kpi.red::before{background:linear-gradient(90deg,#e11d48,var(--red))}
+.kpi.amber::before{background:linear-gradient(90deg,#d97706,var(--amber))}
+.kpi .icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.35);margin-bottom:14px}
+.kpi.green .icon{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.38)}
+.kpi.red .icon{background:rgba(251,113,133,.11);border-color:rgba(251,113,133,.38)}
+.kpi.amber .icon{background:rgba(251,191,36,.11);border-color:rgba(251,191,36,.38)}
+.kpi .icon svg{width:21px;height:21px}
+.kpi .v{font-size:clamp(30px,3.4vw,40px);font-weight:860;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.kpi .d{font-size:13px;color:var(--faint);margin-top:7px}
+.kpi .d b{color:var(--muted)}
+.strip{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.strip .item{flex:1 1 160px;background:rgba(255,255,255,.03);border:1px dashed var(--line2);border-radius:13px;padding:12px 16px}
+.strip .item .v{font-size:19px;font-weight:820}
+.strip .item .l{font-size:11px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin-top:2px}
+
+/* ---------- pipeline ---------- */
+.pipe{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:thin}
+.stage{flex:1 0 138px;text-align:center;background:var(--card2);border:1px solid var(--line);
+  border-radius:14px;padding:14px 10px;transition:.25s;position:relative}
+.stage .n{width:30px;height:30px;margin:0 auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:850;font-size:13px;background:rgba(59,130,246,.16);border:1px solid rgba(59,130,246,.45);color:#bfdbfe;transition:.25s}
+.stage .t{font-weight:760;font-size:13.5px}
+.stage .s{font-size:11.5px;color:var(--faint);margin-top:3px}
+.stage.active{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 10px 30px rgba(34,211,238,.18);transform:translateY(-3px)}
+.stage.active .n{background:var(--grad);color:#04121f;border-color:transparent}
+.stage.done{border-color:rgba(52,211,153,.5)}
+.stage.done .n{background:rgba(52,211,153,.18);border-color:var(--green);color:#a7f3d0}
+.stage.failed{border-color:rgba(251,113,133,.6)}
+.stage.failed .n{background:rgba(251,113,133,.18);border-color:var(--red);color:#fecdd3}
+.pipe-arrow{flex:0 0 26px;display:flex;align-items:center;justify-content:center;color:var(--faint);font-weight:800}
+
+/* ---------- controls ---------- */
+input[type=text]{width:100%;padding:13px 16px;border:1.5px solid var(--line2);border-radius:12px;font-size:15px;
+  font-family:inherit;background:rgba(4,10,22,.65);color:var(--ink);transition:.15s}
+input[type=text]::placeholder{color:var(--faint)}
+input[type=text]:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:12px;padding:12px 20px;font-size:14px;
+  font-weight:760;background:var(--grad);color:#04121f;transition:.15s;white-space:nowrap}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button.secondary{background:rgba(255,255,255,.06);color:var(--ink);border:1.5px solid var(--line2)}
+button.secondary:hover{background:rgba(255,255,255,.11);filter:none}
+button.danger{background:linear-gradient(92deg,#f43f5e,#fb7185);color:#fff}
+button.small{padding:8px 14px;font-size:13px;border-radius:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row .grow{flex:1 1 230px}
+.hint{font-size:13px;color:var(--faint);margin:10px 0 0}
+.hint b{color:var(--muted)}
+.chip-btn{background:rgba(255,255,255,.05);border:1px solid var(--line2);color:var(--muted);
+  padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:650}
+.chip-btn:hover{color:var(--ink);border-color:var(--cyan);filter:none;transform:none}
+
+/* ---------- chat ---------- */
+.suggestions{margin-top:10px;border:1px solid var(--line2);border-radius:12px;overflow:hidden;display:none;background:rgba(4,10,22,.7)}
+.suggestions.open{display:block}
+.sug{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:transparent;color:var(--ink);
+  border-radius:0;border-bottom:1px solid var(--line);padding:11px 15px;font-weight:550;font-size:14.5px;white-space:normal}
+.sug:last-child{border-bottom:none}
+.sug:hover{background:rgba(59,130,246,.14);filter:none;transform:none}
+.sug .freq{color:var(--faint);font-size:12px;font-weight:750;white-space:nowrap}
+.sug mark{background:rgba(34,211,238,.28);color:#cffafe;padding:0 1px;border-radius:3px}
+.chatlog{margin-top:16px;display:flex;flex-direction:column;gap:12px;max-height:430px;overflow-y:auto;padding-right:4px}
+.msg{animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.msg.user{align-self:flex-end;max-width:82%;background:linear-gradient(92deg,rgba(34,211,238,.2),rgba(59,130,246,.24));
+  border:1px solid rgba(59,130,246,.45);border-radius:16px 16px 4px 16px;padding:11px 16px;font-size:14.5px}
+.msg.gw{align-self:flex-start;max-width:94%;width:100%;background:rgba(4,10,22,.55);border:1px solid var(--line);
+  border-left:4px solid var(--blue);border-radius:4px 16px 16px 16px;padding:14px 16px}
+.msg.gw.hit{border-left-color:var(--green)}
+.msg.gw.miss{border-left-color:var(--amber)}
+.msg.gw.blocked{border-left-color:var(--red)}
+.msg.gw p{margin:0;font-size:14.5px}
+.msg .meta{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px}
+.pill{font-size:11px;font-weight:830;letter-spacing:.04em;padding:3px 10px;border-radius:999px;
+  background:rgba(59,130,246,.18);color:#bfdbfe;border:1px solid rgba(59,130,246,.4)}
+.pill.hit{background:rgba(52,211,153,.15);color:#a7f3d0;border-color:rgba(52,211,153,.45)}
+.pill.miss{background:rgba(251,191,36,.13);color:#fde68a;border-color:rgba(251,191,36,.45)}
+.pill.blocked{background:rgba(251,113,133,.14);color:#fecdd3;border-color:rgba(251,113,133,.5)}
+.pill.plain{background:rgba(255,255,255,.05);color:var(--muted);border-color:var(--line2)}
+.meter{height:9px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:7px}
+.meter>i{display:block;height:100%;border-radius:99px;background:var(--grad);transition:width .45s ease}
+.meter.hot>i{background:linear-gradient(90deg,#f59e0b,#f43f5e)}
+.session{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+@media(max-width:640px){.session{grid-template-columns:repeat(2,1fr)}}
+.session .cell{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:10px 13px;text-align:center}
+.session .cell .v{font-size:20px;font-weight:830;font-variant-numeric:tabular-nums}
+.session .cell .l{font-size:10.5px;font-weight:780;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin-top:2px}
+
+/* ---------- queue visual ---------- */
+.queue-vis{display:flex;flex-direction:column;gap:9px;min-height:120px}
+.qitem{display:flex;align-items:center;gap:12px;background:rgba(4,10,22,.55);border:1px solid var(--line);
+  border-radius:13px;padding:11px 14px;transition:.3s}
+.qitem.new{animation:slidein .45s ease both;border-color:var(--cyan)}
+@keyframes slidein{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.qitem.serving{border-color:var(--green);background:rgba(52,211,153,.09);box-shadow:0 0 0 1px rgba(52,211,153,.5)}
+.qitem .pos{width:30px;height:30px;flex:none;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-weight:850;font-size:13px;background:rgba(255,255,255,.06);border:1px solid var(--line2);color:var(--muted)}
+.qitem.serving .pos{background:var(--green);color:#04150c;border-color:transparent}
+.qitem .body{flex:1;min-width:0}
+.qitem .body .p{font-weight:680;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qitem .body .m{font-size:12px;color:var(--faint)}
+.pb{flex:none;font-size:11px;font-weight:860;padding:4px 10px;border-radius:999px;letter-spacing:.03em}
+.pb.p5{background:rgba(244,63,94,.18);color:#fda4af;border:1px solid rgba(244,63,94,.55)}
+.pb.p4{background:rgba(251,146,60,.16);color:#fdba74;border:1px solid rgba(251,146,60,.5)}
+.pb.p3{background:rgba(251,191,36,.14);color:#fde68a;border:1px solid rgba(251,191,36,.45)}
+.pb.p2{background:rgba(59,130,246,.16);color:#93c5fd;border:1px solid rgba(59,130,246,.45)}
+.pb.p1{background:rgba(148,163,184,.14);color:#cbd5e1;border:1px solid rgba(148,163,184,.4)}
+.empty{padding:26px 16px;text-align:center;color:var(--faint);font-size:14px;border:1.5px dashed var(--line2);border-radius:13px}
+
+/* ---------- tables / bars ---------- */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:440px;background:rgba(4,10,22,.4)}
+th{background:rgba(59,130,246,.16);color:#bfdbfe;text-align:left;padding:10px 13px;font-size:11.5px;
+  letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+td{padding:9px 13px;border-top:1px solid var(--line);vertical-align:top;color:#dbe6f7}
+tbody tr:hover{background:rgba(59,130,246,.07)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.num{text-align:right}
+.tag{display:inline-block;font-size:11px;font-weight:820;padding:2px 9px;border-radius:999px}
+.tag.waiting{background:rgba(251,191,36,.14);color:#fde68a}
+.tag.blocked{background:rgba(251,113,133,.15);color:#fecdd3}
+.tag.served,.tag.ok{background:rgba(52,211,153,.14);color:#a7f3d0}
+.tag.prio{background:rgba(59,130,246,.17);color:#93c5fd}
+.tag.cx{background:rgba(167,139,250,.15);color:#c4b5fd;font-family:Consolas,"Courier New",monospace}
+.bar-row{display:grid;grid-template-columns:minmax(120px,190px) 1fr 96px;gap:12px;align-items:center;margin:10px 0;font-size:13.5px}
+.bar-track{background:rgba(255,255,255,.07);border-radius:999px;height:19px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;min-width:3px;background:var(--grad);transition:width .7s ease}
+.bar-fill.green{background:linear-gradient(90deg,#059669,var(--green))}
+.bar-fill.amber{background:linear-gradient(90deg,#d97706,var(--amber))}
+.bar-fill.red{background:linear-gradient(90deg,#e11d48,var(--red))}
+.bar-val{text-align:right;font-weight:760;font-variant-numeric:tabular-nums;white-space:nowrap}
+canvas.chart{width:100%;display:block}
+.chart-legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--muted);margin-top:10px}
+.chart-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.seg{display:inline-flex;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:11px;padding:3px;gap:3px}
+.seg button{background:transparent;color:var(--muted);padding:6px 14px;font-size:12.5px;border-radius:8px}
+.seg button.on{background:var(--grad);color:#04121f}
+.seg button:hover{filter:none;transform:none;color:var(--ink)}
+.seg button.on:hover{color:#04121f}
+
+/* ---------- modules ---------- */
+.mod{position:relative;overflow:hidden}
+.mod::after{content:attr(data-mod);position:absolute;top:8px;right:16px;font-size:52px;font-weight:900;
+  color:rgba(148,184,255,.07);letter-spacing:-.03em;pointer-events:none}
+.mod .mhead{display:flex;align-items:center;gap:11px;margin-bottom:4px}
+.mod .mnum{width:38px;height:38px;flex:none;border-radius:11px;background:var(--grad);color:#04121f;
+  display:flex;align-items:center;justify-content:center;font-weight:880;font-size:14px}
+.mod h3{margin:0}
+.mod .ds{font-size:12px;color:var(--cyan);font-weight:720}
+ul.clean{margin:8px 0;padding-left:19px;font-size:14px;color:#dbe6f7}
+ul.clean li{margin:4px 0}
+ul.clean b{color:var(--ink)}
+.chain{display:flex;flex-wrap:wrap;align-items:stretch;margin:8px 0}
+.node{background:rgba(59,130,246,.1);border:1.5px solid rgba(59,130,246,.45);border-radius:11px;
+  padding:9px 12px;max-width:205px;min-width:118px}
+.node .nt{font-weight:740;color:#bfdbfe;font-size:12.5px;word-break:break-word}
+.node .ns{font-size:11.5px;color:var(--faint);margin-top:3px}
+.node.head{background:linear-gradient(135deg,rgba(34,211,238,.3),rgba(59,130,246,.3));border-color:var(--cyan)}
+.node.head .nt{color:#ecfeff}
+.node.tail{border-color:rgba(251,191,36,.55)}
+.arrow{display:flex;align-items:center;padding:0 4px;color:var(--cyan);font-size:17px;font-weight:850}
+.null-node{display:flex;align-items:center;font-weight:800;color:var(--faint);font-size:12.5px}
+.stack-vis{display:flex;flex-direction:column-reverse;gap:6px;max-width:340px}
+.sbox{background:rgba(167,139,250,.1);border:1.5px solid rgba(167,139,250,.45);border-radius:9px;
+  padding:8px 13px;font-weight:700;color:#ddd6fe;font-size:13.5px;display:flex;justify-content:space-between;gap:10px}
+.result-box{background:rgba(4,10,22,.55);border:1px solid var(--line);border-radius:12px;
+  padding:13px 16px;font-size:14px;margin-top:12px;word-break:break-word}
+.result-box b{color:var(--cyan)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{background:rgba(59,130,246,.13);border:1px solid rgba(59,130,246,.35);color:#bfdbfe;
+  font-weight:680;font-size:12.5px;padding:5px 13px;border-radius:999px}
+.chip.rec{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.4);color:#a7f3d0}
+.chip.visited{background:var(--grad);color:#04121f;border-color:transparent}
+#graphSvg{width:100%;height:auto;display:block}
+.log{max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding-right:4px}
+.log-item{display:flex;gap:11px;align-items:baseline;padding:8px 12px;border-radius:10px;font-size:13.5px;animation:rise .3s ease both}
+.log-item:nth-child(odd){background:rgba(255,255,255,.028)}
+.log-item .t{color:var(--faint);font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.log-item .d{width:9px;height:9px;border-radius:50%;flex:none;position:relative;top:1px}
+.d.hit{background:var(--green)} .d.miss{background:var(--amber)} .d.blocked{background:var(--red)}
+.d.info{background:var(--blue)} .d.serve{background:var(--violet)}
+.step-detail{min-height:118px}
+.step-detail .big{font-size:17px;font-weight:800;margin:0 0 6px}
+.step-detail p{margin:0;color:var(--muted);font-size:14px}
+.step-detail p b{color:var(--ink)}
+footer{border-top:1px solid var(--line);background:rgba(4,10,22,.6);padding:30px 0 36px;color:var(--muted);font-size:13.5px}
+footer .cols{display:flex;flex-wrap:wrap;gap:14px 40px;justify-content:space-between}
+footer b{color:var(--ink)}
+@media(max-width:640px){
+  .bar-row{grid-template-columns:1fr;gap:3px}.bar-val{text-align:left}
+  .card{padding:17px}.msg.user{max-width:94%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span> Data Structures &middot; Open-Ended Lab 2 &middot; Live Dashboard</span>
+    <h1>Smart AI Chatbot<br><span class="grad">Request Gateway</span></h1>
+    <p class="lede">One intelligent gateway in front of the AI model: repeated questions are answered instantly
+      from an <b>LRU cache</b>, new requests wait in a <b>priority heap queue</b>, flooding users are
+      <b>rate-limited</b>, and prompts are suggested from a <b>BST/AVL index</b> — so the expensive model is
+      only called when it really has to be. Benchmarked on <b>50,000 requests</b>.</p>
+    <div class="idbar">
+      <div class="idchip"><span class="avatar">SA</span><span><span class="k">Student</span><br>
+        <span class="v">Muhammad Sameer Ali &middot; 5112325020</span></span></div>
+      <div class="idchip"><span><span class="k">University</span><br>
+        <span class="v">Ibadat International University Islamabad</span></span></div>
+      <div class="idchip"><span><span class="k">Programme</span><br>
+        <span class="v">BSCS 3rd &middot; Data Structures</span></span></div>
+      <div class="idchip"><span><span class="k">Instructor</span><br>
+        <span class="v">Muhammad Usman Ghani</span></span></div>
+    </div>
+    <div class="badges">
+      <span class="badge ok" id="dataSourceBadge">Loading benchmark data&hellip;</span>
+      <span class="badge">C++ engine &rarr; <b>data.json</b> &rarr; this dashboard</span>
+      <span class="badge">Unit tests <b>28 / 28 passed</b></span>
+      <span class="badge">Works <b>offline</b> — no CDN, no libraries</span>
+    </div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#overview">Overview</a><a href="#live">Live Simulator</a><a href="#step">Step Mode</a>
+  <a href="#performance">Performance</a><a href="#modules">Modules M1–M6</a><a href="#log">Event Log</a>
+</div></nav>
+
+<main class="wrap">
+
+<!-- ================= OVERVIEW ================= -->
+<section id="overview">
+  <div class="sec-head"><span class="sec-tag">Benchmark</span><h2 class="sec">Gateway at a Glance</h2></div>
+  <p class="sec-note">Real numbers from the C++ gateway run: 50,000 student requests pushed through the gateway.
+    Almost four out of five were answered from cache — the AI model never even saw them.</p>
+  <div class="kpis">
+    <div class="kpi">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg></div>
+      <div class="v" data-count="49413">0</div>
+      <div class="l">Requests Processed</div>
+      <div class="d"><b>49,413</b> served of <b>50,000</b> received from <b>1,000</b> users</div>
+    </div>
+    <div class="kpi green">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round"><path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5L13 2z" stroke-linejoin="round"/></svg></div>
+      <div class="v"><span data-count="79.2" data-decimals="1">0</span>%</div>
+      <div class="l">Cache Hit Rate</div>
+      <div class="d"><b>37,093</b> answers served from cache in ~2 ms</div>
+    </div>
+    <div class="kpi amber">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+      <div class="v" data-count="37093">0</div>
+      <div class="l">Model Calls Saved</div>
+      <div class="d">only <b>9,752</b> calls made &middot; saving <b>Rs 74,186</b></div>
+    </div>
+    <div class="kpi red">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2" stroke-linecap="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6l8-3z" stroke-linejoin="round"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg></div>
+      <div class="v" data-count="621">0</div>
+      <div class="l">Flood Requests Blocked</div>
+      <div class="d">rate limit <b>20 requests / minute</b> per user</div>
+    </div>
+  </div>
+  <div class="strip">
+    <div class="item"><div class="v">50,000</div><div class="l">Total requests</div></div>
+    <div class="item"><div class="v">9,752</div><div class="l">AI model calls made</div></div>
+    <div class="item"><div class="v">Rs 74,186</div><div class="l">Cost saved (Rs 2 / call)</div></div>
+    <div class="item"><div class="v">10,000</div><div class="l">Prompts indexed</div></div>
+    <div class="item"><div class="v">28 / 28</div><div class="l">Tests passed</div></div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3>How every request travels through the gateway</h3>
+    <p class="sub">The same six-stage lifecycle the C++ engine runs — try it live below, or walk it stage by stage in Step Mode.</p>
+    <div class="pipe" id="pipeOverview"></div>
+  </div>
+</section>
+
+<!-- ================= LIVE SIMULATOR ================= -->
+<section id="live">
+  <div class="sec-head"><span class="sec-tag">Live Demo</span><h2 class="sec">Chat Simulator &amp; Priority Queue</h2></div>
+  <p class="sec-note">Type a prompt and watch the gateway work: rate-limit check, cache lookup, priority
+    assignment and queueing happen in front of you. Ask the same question twice — the second time is an
+    instant cache hit. Suggestions appear as you type, just like the BST/trie prefix search in C++.</p>
+  <div class="grid grid-main">
+    <div class="card">
+      <h3>Ask the gateway</h3>
+      <p class="sub">You are <b>User #7</b> &middot; rate limit 20 requests/minute</p>
+      <div class="row">
+        <div class="grow"><input type="text" id="chatInput" placeholder="Type a prompt… e.g. what is binary search tree" autocomplete="off"></div>
+        <button id="sendBtn" type="button">Send Request</button>
+      </div>
+      <div class="suggestions" id="suggestions"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="chip-btn" type="button" data-ask="what is sorting">Cached: what is sorting</button>
+        <button class="chip-btn" type="button" data-ask="explain heap with example">Cached: explain heap with example</button>
+        <button class="chip-btn" type="button" data-ask="what is a trie">New: what is a trie</button>
+        <button class="chip-btn" type="button" data-ask="urgent: explain avl tree before exam">Urgent: exam question</button>
+      </div>
+      <div style="margin-top:16px">
+        <div class="row" style="justify-content:space-between">
+          <span style="font-size:13px;font-weight:720;color:var(--muted)">Your rate-limit window</span>
+          <span class="mono" id="rateLabel" style="font-size:13px">0 / 20 this minute</span>
+        </div>
+        <div class="meter" id="rateMeter"><i style="width:0%"></i></div>
+      </div>
+      <div class="chatlog" id="chatLog"></div>
+      <div class="session">
+        <div class="cell"><div class="v" id="sessHits" style="color:var(--green)">0</div><div class="l">Cache hits</div></div>
+        <div class="cell"><div class="v" id="sessMiss" style="color:var(--amber)">0</div><div class="l">Model calls</div></div>
+        <div class="cell"><div class="v" id="sessBlocked" style="color:var(--red)">0</div><div class="l">Blocked</div></div>
+        <div class="cell"><div class="v" id="sessSaved">Rs 0</div><div class="l">Saved this session</div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h3>Priority queue <span class="tag prio" style="vertical-align:2px">max-heap &middot; P5 first</span></h3>
+        <p class="sub">Cache misses wait here. Higher priority is served first; equal priority keeps FIFO order.</p>
+        <div class="queue-vis" id="queueVisual"></div>
+        <div class="row" style="margin-top:16px">
+          <button class="danger" id="floodBtn" type="button">Flood Test — 30 rapid requests, one user</button>
+          <button class="secondary" id="resetBtn" type="button">Reset demo</button>
+        </div>
+        <p class="hint" id="floodHint">User #999 fires 30 requests in seconds. The first 20 enter the queue at low
+          priority; the rest are blocked — and a normal urgent user still jumps ahead of the flood.</p>
+        <div class="result-box" id="floodResult" style="display:none"></div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h3>LRU cache panel <span class="tag ok" id="cacheSizeTag" style="vertical-align:2px">0 / 12 entries</span></h3>
+        <p class="sub">Most-recently-used first. A hit promotes its entry; a new answer evicts the least-recently-used one.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Cached prompt</th><th class="num">Hits</th></tr></thead>
+          <tbody id="cacheBody"></tbody>
+        </table></div>
+        <p class="hint" id="cacheSummary"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEP MODE ================= -->
+<section id="step">
+  <div class="sec-head"><span class="sec-tag alt">Viva Mode</span><h2 class="sec">Step Through One Request</h2></div>
+  <p class="sec-note">Walk a single request through all six gateway stages, one click at a time — ideal for
+    explaining the design during the presentation. Values shown are computed live from the simulator state.</p>
+  <div class="card">
+    <div class="row">
+      <div class="grow"><input type="text" id="stepInput" value="what is binary search tree" autocomplete="off"></div>
+      <button id="stepStartBtn" type="button">Start Step-Through</button>
+      <button class="secondary" id="stepNextBtn" type="button" disabled>Next Step &rarr;</button>
+      <button class="secondary" id="stepAutoBtn" type="button" disabled>Auto Play</button>
+    </div>
+    <div class="pipe" id="pipeStep" style="margin-top:18px"></div>
+    <div class="result-box step-detail" id="stepDetail">
+      <p class="big">Ready when you are</p>
+      <p>Press <b>Start Step-Through</b>, then <b>Next Step</b> to move the request from
+        <b>receive &rarr; rate check &rarr; cache check &rarr; priority queue &rarr; process &rarr; respond</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PERFORMANCE ================= -->
+<section id="performance">
+  <div class="sec-head"><span class="sec-tag">Evidence</span><h2 class="sec">Performance, Measured</h2></div>
+  <p class="sec-note">Hand-drawn charts from the real C++ benchmark export — no chart library. The sorting gap is
+    so large that a logarithmic scale is offered: on a linear scale the O(n log n) bars are almost invisible.</p>
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h3 style="margin:0">Sorting 10,000 prompts (random order)</h3>
+        <span class="seg" id="sortScaleSeg">
+          <button type="button" data-scale="log" class="on">Log scale</button>
+          <button type="button" data-scale="linear">Linear</button>
+        </span>
+      </div>
+      <p class="sub">Bubble sort needs <b>395.8 ms</b>; quick sort needs <b>1.00 ms</b> — about <b>396&times; faster</b> on identical data.</p>
+      <canvas class="chart" id="sortingChart" height="300"></canvas>
+      <div class="chart-legend">
+        <span><i style="background:#fb7185"></i>O(n&sup2;) — bubble / selection / insertion</span>
+        <span><i style="background:#22d3ee"></i>O(n log n) — merge / quick / heap</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Cache OFF vs cache ON — same 5,000 requests</h3>
+      <p class="sub">Without cache the model is called <b>4,689</b> times. With the LRU cache: <b>1,096</b> —
+        a <b>76.6% reduction</b> in model calls, cost and waiting time.</p>
+      <canvas class="chart" id="cacheChart" height="300"></canvas>
+      <div class="chart-legend">
+        <span><i style="background:#fb7185"></i>Cache OFF — 4,689 model calls</span>
+        <span><i style="background:#34d399"></i>Cache ON — 1,096 model calls</span>
+      </div>
+    </div>
+  </div>
+  <div class="grid grid-3" style="margin-top:18px">
+    <div class="card" style="text-align:center">
+      <h3>Where answers came from</h3>
+      <p class="sub">50,000-request benchmark</p>
+      <canvas id="donutChart" width="220" height="220" style="margin:0 auto;display:block;max-width:100%"></canvas>
+      <div class="chart-legend" style="justify-content:center">
+        <span><i style="background:#34d399"></i>Cache hits 37,093</span>
+        <span><i style="background:#fbbf24"></i>Model calls 9,752</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Searching 10,000 prompts</h3>
+      <p class="sub">Comparisons to find one prompt in the sorted dataset.</p>
+      <div id="searchBars"></div>
+      <p class="hint">Binary search halves the list each step: log&#8322;(10,000) &asymp; <b>14 comparisons</b>
+        instead of scanning up to <b>10,000</b>.</p>
+    </div>
+    <div class="card">
+      <h3>BST vs AVL tree height</h3>
+      <p class="sub">Shorter tree = fewer comparisons per lookup.</p>
+      <div id="treeBars"></div>
+      <p class="hint">Sorted input degenerates a plain BST into a linked list (height <b>1,000</b>);
+        AVL rotations keep it at height <b>10</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MODULES ================= -->
+<section id="modules">
+  <div class="sec-head"><span class="sec-tag alt">Architecture</span><h2 class="sec">Six Modules, One Gateway</h2></div>
+  <p class="sec-note">Every data structure from the course has a real job in the system — nothing is decorative.</p>
+  <div class="grid grid-2">
+
+    <div class="card mod" data-mod="M1">
+      <div class="mhead"><span class="mnum">M1</span><span><h3>Data, Sorting &amp; Searching</h3>
+        <span class="ds">Arrays &middot; 6 sorts &middot; linear vs binary search</span></span></div>
+      <p class="sub">Loads the 10,000-prompt dataset and benchmarks every sorting algorithm at n = 100 / 1,000 / 10,000
+        in random, sorted and reversed order. The sorted array powers binary-search lookups.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Algorithm</th><th>Complexity</th><th class="num">Comparisons</th><th class="num">Time (ms)</th></tr></thead>
+        <tbody id="m1Body"></tbody>
+      </table></div>
+      <p class="hint">n = 10,000, random order, from the C++ export. Full run: 54 sorting + 6 searching benchmarks.</p>
+    </div>
+
+    <div class="card mod" data-mod="M2">
+      <div class="mhead"><span class="mnum">M2</span><span><h3>LRU Cache &amp; History</h3>
+        <span class="ds">Hash map + doubly linked list &middot; O(1) get/put</span></span></div>
+      <p class="sub">The cache pairs a hash map (instant lookup) with a linked list ordered by recency.
+        This is the live cache from the simulator above, most-recently-used first:</p>
+      <div class="chain" id="lruChain"></div>
+      <h3 style="margin-top:16px;font-size:14.5px">Your session history</h3>
+      <ul class="clean" id="historyList"><li style="color:var(--faint)">Nothing asked yet — try the simulator above.</li></ul>
+    </div>
+
+    <div class="card mod" data-mod="M3">
+      <div class="mhead"><span class="mnum">M3</span><span><h3>Queue &amp; Rate Limiting</h3>
+        <span class="ds">FIFO queue &middot; sliding-window counter</span></span></div>
+      <p class="sub">Each user may send <b>20 requests per minute</b>. Request timestamps are kept in a queue;
+        old ones slide out of the window. Beyond the limit, requests are blocked before they cost anything —
+        <b>621</b> flood requests were stopped in the benchmark.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>User</th><th class="num">Requests in window</th><th>Status</th></tr></thead>
+        <tbody id="blockedBody"></tbody>
+      </table></div>
+      <p class="hint">Exported blocked users from the C++ run. Run the <b>Flood Test</b> above to see it happen live.</p>
+    </div>
+
+    <div class="card mod" data-mod="M4">
+      <div class="mhead"><span class="mnum">M4</span><span><h3>Stack &amp; Expression Evaluation</h3>
+        <span class="ds">Operator stack &middot; shunting-yard &middot; postfix eval</span></span></div>
+      <p class="sub">When a student asks a maths question, the gateway evaluates it locally with a stack instead
+        of calling the model: infix &rarr; postfix &rarr; result.</p>
+      <div class="row">
+        <div class="grow"><input type="text" id="exprInput" value="3+4*2" autocomplete="off"></div>
+        <button id="exprBtn" type="button">Convert &amp; Evaluate</button>
+      </div>
+      <p class="hint">Try <b>3+4*2</b> &middot; <b>(3+4)*2</b> &middot; <b>10-2*3+8/4</b></p>
+      <div class="result-box" id="exprResult">Press <b>Convert &amp; Evaluate</b> to see the postfix form, the stack steps and the result.</div>
+      <div class="stack-vis" id="stackVisual" style="margin-top:14px"></div>
+    </div>
+
+    <div class="card mod" data-mod="M5">
+      <div class="mhead"><span class="mnum">M5</span><span><h3>BST / AVL Prompt Index &amp; Suggestions</h3>
+        <span class="ds">Self-balancing tree &middot; prefix suggestions</span></span></div>
+      <p class="sub">Prompts live in a Binary Search Tree for ordered lookup and autocomplete. Sorted insertion
+        degenerates a plain BST, so the AVL tree rebalances with rotations: height <b>21 &rarr; 13</b> on the
+        benchmark set, and <b>1,000 &rarr; 10</b> on fully sorted input.</p>
+      <p class="sub" style="margin-bottom:6px"><b style="color:var(--ink)">Most frequent prompts</b> — click one to ask it:</p>
+      <div class="chips" id="suggestionChips"></div>
+      <p class="hint">Frequencies come from the export; the suggestion dropdown in the simulator filters this index as you type.</p>
+    </div>
+
+    <div class="card mod" data-mod="M6">
+      <div class="mhead"><span class="mnum">M6</span><span><h3>Heap Priority &amp; Topic Graph (BFS)</h3>
+        <span class="ds">Binary max-heap &middot; adjacency list &middot; BFS recommendations</span></span></div>
+      <p class="sub">A max-heap always keeps the most urgent request on top — extract-max in O(log n).
+        A topic graph links related subjects; BFS from a topic recommends what to study next.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Rank</th><th>Request</th><th class="num">Priority</th></tr></thead>
+        <tbody id="heapBody"></tbody>
+      </table></div>
+      <svg id="graphSvg" viewBox="0 0 520 290" role="img" aria-label="Topic graph" style="margin-top:10px"></svg>
+      <div class="row">
+        <button class="small" id="bfsBtn" type="button">Run BFS from “trees”</button>
+        <span class="hint" style="margin:0" id="bfsStatus">Recommended next topics are shown in green.</span>
+      </div>
+      <div class="chips" id="bfsOrder"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= LOG ================= -->
+<section id="log">
+  <div class="sec-head"><span class="sec-tag">Live</span><h2 class="sec">Gateway Event Log</h2></div>
+  <p class="sec-note">Every arrival, cache hit, model call and block in this session, newest first —
+    the same events the C++ engine records in its export.</p>
+  <div class="card"><div class="log" id="eventLog"></div></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap cols">
+    <span><b>Smart AI Chatbot Request Gateway</b> — Data Structures, Open-Ended Lab 2</span>
+    <span>Muhammad Sameer Ali &middot; Roll No. 5112325020 &middot; BSCS 3rd</span>
+    <span>Ibadat International University Islamabad &middot; Instructor: Muhammad Usman Ghani</span>
+    <span>Standalone dashboard: inline CSS/JS only, works offline. Loads <span class="mono">../data.json</span> when served, otherwise uses the embedded benchmark export.</span>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* =====================================================================
+   Smart AI Chatbot Request Gateway — presentation dashboard
+   Standalone: no external CSS/JS/fonts. Tries to load ../data.json
+   (the C++ engine export, same schema as EMBEDDED below); when the
+   page is opened via file:// that fetch fails and the embedded copy
+   of the real benchmark export is used instead. Nothing breaks.
+   ===================================================================== */
+
+/* Embedded copy of the real C++ export (repo/data.json), trimmed to the
+   rows this dashboard displays. Identical schema to the live file. */
+var EMBEDDED = {
+  "generatedBy": "C++ gateway export",
+  "stats": {"promptsLoaded":10000,"users":1000,"requestsProcessed":49413,"cacheHits":37093,
+            "cacheMisses":9752,"cacheHitRate":79.1824,"blockedRequests":621,
+            "estimatedCostSaved":74186,"estimatedTimeSavedMs":31529050},
+  "suggestions": [
+    {"prompt":"what is avl tree","frequency":500},{"prompt":"what is binary search","frequency":470},
+    {"prompt":"what is binary search tree","frequency":440},{"prompt":"what is circular queue","frequency":410},
+    {"prompt":"what is doubly linked list","frequency":380},{"prompt":"what is graph","frequency":350},
+    {"prompt":"what is hashing","frequency":320},{"prompt":"what is heap","frequency":290},
+    {"prompt":"what is linked list","frequency":260},{"prompt":"what is merge sort","frequency":230},
+    {"prompt":"what is queue","frequency":200},{"prompt":"what is quick sort","frequency":170}],
+  "cache": [
+    {"prompt":"how does doubly linked list work","answer":"A doubly linked list node stores data plus pointers to both the next and the previous node, so you can traverse in either direction and delete a known node in O(1).","hits":135},
+    {"prompt":"example program of stack","answer":"A stack program pushes elements onto the top and pops them off in LIFO order — the classic example is checking balanced brackets in an expression.","hits":207},
+    {"prompt":"explain queue with example","answer":"A queue is FIFO: enqueue adds at the rear, dequeue removes from the front — like students in a line at the cafeteria counter.","hits":190},
+    {"prompt":"what is sorting","answer":"Sorting arranges data in order so it can be searched and processed efficiently; good algorithms (merge, quick, heap) run in O(n log n).","hits":222},
+    {"prompt":"difference between avl tree and array part 1","answer":"An AVL tree keeps data sorted with O(log n) insert/delete, while an array gives O(1) index access but O(n) insertion in the middle.","hits":153},
+    {"prompt":"example program of avl tree part 1","answer":"An AVL insertion program inserts like a BST, then checks balance factors on the way back up and rotates (LL, RR, LR, RL) wherever the tree leans too far.","hits":184},
+    {"prompt":"explain heap with example","answer":"A heap is a complete binary tree where every parent outranks its children, so the highest-priority element is always at the root — ideal for priority queues.","hits":189},
+    {"prompt":"example program of recursion","answer":"Factorial is the classic recursion example: fact(n) = n * fact(n-1), with base case fact(0) = 1 stopping the calls.","hits":64},
+    {"prompt":"what is binary search tree part 1","answer":"A binary search tree keeps smaller values in the left subtree and larger values in the right subtree, giving O(log n) average search, insert and delete.","hits":137},
+    {"prompt":"difference between merge sort and array","answer":"Merge sort is an algorithm that sorts an array by dividing it in half, sorting each half, then merging — guaranteed O(n log n).","hits":12},
+    {"prompt":"advantages of hashing","answer":"Hashing maps keys to array indexes for near O(1) average lookup, insert and delete — the fastest general-purpose search structure.","hits":183},
+    {"prompt":"example program of avl tree","answer":"An AVL program demonstrates rotations after insertion so the height difference between subtrees never exceeds 1.","hits":209}],
+  "queue": [
+    {"id":50035,"userId":10,"prompt":"what is binary search tree","priority":1,"status":"waiting"},
+    {"id":50036,"userId":11,"prompt":"advantages of binary search tree","priority":2,"status":"waiting"},
+    {"id":50037,"userId":12,"prompt":"time complexity of avl tree","priority":3,"status":"waiting"},
+    {"id":50038,"userId":13,"prompt":"explain linked list with example","priority":4,"status":"waiting"},
+    {"id":50039,"userId":14,"prompt":"when to use linked list","priority":5,"status":"waiting"},
+    {"id":50040,"userId":15,"prompt":"applications of stack","priority":1,"status":"waiting"}],
+  "blockedUsers": [{"userId":999,"requestsInWindow":30,"status":"blocked"}],
+  "eventLog": [
+    {"id":1,"event":"Request 4086 answered from cache hit","detail":"gateway"},
+    {"id":2,"event":"Request 4089 answered from simulated model","detail":"gateway"}],
+  "sorting": [
+    {"algorithm":"Bubble Sort","size":10000,"order":"random","comparisons":49995000,"timeMs":395.784},
+    {"algorithm":"Insertion Sort","size":10000,"order":"random","comparisons":24916819,"timeMs":20.4662},
+    {"algorithm":"Selection Sort","size":10000,"order":"random","comparisons":49995000,"timeMs":55.0211},
+    {"algorithm":"Merge Sort","size":10000,"order":"random","comparisons":120600,"timeMs":1.18037},
+    {"algorithm":"Quick Sort","size":10000,"order":"random","comparisons":178854,"timeMs":1.00494},
+    {"algorithm":"Heap Sort","size":10000,"order":"random","comparisons":235455,"timeMs":1.25863}],
+  "searching": [
+    {"algorithm":"Linear Search","size":10000,"comparisons":10000,"timeMs":0.00531558},
+    {"algorithm":"Binary Search","size":10000,"comparisons":14,"timeMs":0.00002885}],
+  "trees": {"bstHeight":21,"avlHeight":13,
+            "samplePrompts":["what is binary search tree","how does binary search tree work"]},
+  "heap": [
+    {"id":500,"priority":5,"prompt":"what is binary search tree"},
+    {"id":501,"priority":4,"prompt":"explain avl tree with example"},
+    {"id":502,"priority":3,"prompt":"difference between linked list and array"},
+    {"id":503,"priority":2,"prompt":"how does stack work"},
+    {"id":504,"priority":1,"prompt":"time complexity of queue"},
+    {"id":505,"priority":5,"prompt":"applications of heap"}],
+  "graph": {"topics":["trees","bst","avl","heap","graph","bfs","sorting","hashing"],
+            "edges":[["trees","bst"],["bst","avl"],["trees","heap"],["graph","bfs"],["sorting","heap"]],
+            "recommendations":["heap","bst","priority queue","avl"]}
+};
+
+/* Extra benchmark facts reported by the C++ run (not part of data.json). */
+var BENCH = {
+  totalRequests: 50000,
+  cacheOffModelCalls: 4689, cacheOnModelCalls: 1096, cacheExperimentRequests: 5000,
+  sortedBstHeight: 1000, sortedAvlHeight: 10,
+  testsPassed: 28, testsTotal: 28,
+  rateLimitPerMinute: 20, costPerModelCallRs: 2
+};
+
+var D = JSON.parse(JSON.stringify(EMBEDDED));   // active dataset
+var CACHE_CAP = 12;
+var cache = new Map();          // normalized prompt -> {prompt, answer, hits}  (insertion order = LRU..MRU)
+var pq = [];                    // live priority queue items
+var seq = 0, nextReqId = 50041, lastAddedId = null, servingId = null, processorOn = false;
+var rateWindows = {};           // userId -> [timestamps within last 60s]
+var history = [];               // session asks, newest first
+var session = {hits:0, misses:0, blocked:0};
+var ME = 7;                     // the visitor's simulated user id
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s)
+  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+  .replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+function fmt(n){ return Number(n || 0).toLocaleString("en-US"); }
+function arr(x){ return Array.isArray(x) ? x : []; }
+function norm(p){ return String(p || "").trim().toLowerCase().replace(/\s+/g," ").replace(/[?.!]+$/,""); }
+function nowTime(){ var d = new Date();
+  return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2); }
+
+/* ---------------- event log ---------------- */
+function logEvent(kind, text){
+  var box = $("eventLog");
+  var div = document.createElement("div");
+  div.className = "log-item";
+  div.innerHTML = '<span class="d ' + kind + '"></span><span class="t">' + nowTime() + "</span><span>" + esc(text) + "</span>";
+  box.insertBefore(div, box.firstChild);
+  while (box.children.length > 40) box.removeChild(box.lastChild);
+}
+
+/* ---------------- rate limiting (sliding window) ---------------- */
+function rateCount(user){
+  var cutoff = Date.now() - 60000;
+  rateWindows[user] = (rateWindows[user] || []).filter(function(t){ return t > cutoff; });
+  return rateWindows[user].length;
+}
+function rateCheck(user){            // returns {allowed, count}
+  var count = rateCount(user);
+  if (count >= BENCH.rateLimitPerMinute) return {allowed:false, count:count};
+  rateWindows[user].push(Date.now());
+  return {allowed:true, count:count + 1};
+}
+function renderRate(){
+  var c = rateCount(ME);
+  $("rateLabel").textContent = c + " / " + BENCH.rateLimitPerMinute + " this minute";
+  var meter = $("rateMeter");
+  meter.firstElementChild.style.width = Math.min(100, c / BENCH.rateLimitPerMinute * 100) + "%";
+  meter.className = "meter" + (c >= BENCH.rateLimitPerMinute * 0.75 ? " hot" : "");
+}
+
+/* ---------------- priority assignment ---------------- */
+function assignPriority(prompt){
+  var p = norm(prompt);
+  if (/\b(urgent|exam|deadline|quiz|viva|tomorrow)\b/.test(p))
+    return {priority:5, reason:"urgent keyword detected"};
+  if (/^(explain|difference|compare|why|how does|how do)\b/.test(p) || p.indexOf("example") !== -1)
+    return {priority:4, reason:"detailed explanation request"};
+  if (/^(what is|define|types of|advantages|applications)\b/.test(p))
+    return {priority:3, reason:"standard concept question"};
+  if (p.length < 18)
+    return {priority:2, reason:"short general prompt"};
+  return {priority:3, reason:"default priority"};
+}
+function pBadge(p){ return '<span class="pb p' + p + '">P' + p + "</span>"; }
+
+/* ---------------- LRU cache ---------------- */
+function seedCache(){
+  cache = new Map();
+  arr(D.cache).slice(0, CACHE_CAP).forEach(function(c){
+    cache.set(norm(c.prompt), {prompt:c.prompt, answer:c.answer, hits:Number(c.hits) || 0});
+  });
+}
+function cacheLookup(prompt){        // hit promotes entry to most-recently-used
+  var key = norm(prompt), entry = cache.get(key);
+  if (!entry) return null;
+  cache.delete(key); entry.hits++; cache.set(key, entry);
+  return entry;
+}
+function cacheStore(prompt, answer){
+  var key = norm(prompt), evicted = null;
+  if (cache.has(key)) cache.delete(key);
+  cache.set(key, {prompt:norm(prompt), answer:answer, hits:0});
+  if (cache.size > CACHE_CAP){
+    var lruKey = cache.keys().next().value;
+    evicted = cache.get(lruKey).prompt;
+    cache.delete(lruKey);
+  }
+  return evicted;
+}
+function renderCache(){
+  var entries = Array.from(cache.values()).reverse();   // MRU first
+  $("cacheSizeTag").textContent = cache.size + " / " + CACHE_CAP + " entries";
+  $("cacheBody").innerHTML = entries.slice(0, 8).map(function(e, i){
+    return "<tr><td>" + (i === 0 ? '<span class="tag ok">MRU</span> ' : "") + esc(e.prompt) +
+      '</td><td class="num"><b>' + fmt(e.hits) + "</b></td></tr>";
+  }).join("") || '<tr><td colspan="2" class="empty">Cache is empty.</td></tr>';
+  var totalHits = entries.reduce(function(a,e){ return a + e.hits; }, 0);
+  $("cacheSummary").innerHTML = entries.length + " answers cached &middot; " + fmt(totalHits) +
+    " recorded hits on these entries — each hit is one model call (Rs " + BENCH.costPerModelCallRs + ") that never happened." +
+    (entries.length > 8 ? " Showing the 8 most recent." : "");
+  /* M2 linked-list view: MRU -> ... -> LRU */
+  var chain = entries.slice(0, 5).map(function(e, i){
+    return '<div class="node' + (i === 0 ? " head" : "") + (i === Math.min(entries.length,5) - 1 && entries.length <= 5 ? " tail" : "") + '">' +
+      '<div class="nt">' + (i === 0 ? "HEAD · " : "") + esc(e.prompt) + "</div>" +
+      '<div class="ns">hits: ' + fmt(e.hits) + " &middot; next &rarr;</div></div>" +
+      '<div class="arrow">&rarr;</div>';
+  }).join("");
+  if (entries.length > 5) chain += '<div class="null-node">&hellip; +' + (entries.length - 5) + " more &rarr; LRU</div>";
+  else chain += '<div class="null-node">NULL</div>';
+  $("lruChain").innerHTML = entries.length ? chain : '<span class="null-node">HEAD &rarr; NULL (empty)</span>';
+}
+
+/* ---------------- priority queue ---------------- */
+function queueOrder(){               // highest priority first, FIFO within a priority
+  return pq.slice().sort(function(a,b){ return b.priority - a.priority || a.seq - b.seq; });
+}
+function enqueue(item){
+  item.seq = ++seq; item.status = "waiting";
+  pq.push(item); lastAddedId = item.id;
+  renderQueue(); runProcessor();
+  return queueOrder().indexOf(item) + 1;
+}
+function renderQueue(){
+  var ordered = queueOrder();
+  if (!ordered.length){
+    $("queueVisual").innerHTML = '<div class="empty">Queue is empty — every request is being served immediately.<br>Send a new prompt, or run the flood test.</div>';
+    return;
+  }
+  $("queueVisual").innerHTML = ordered.map(function(it, i){
+    var serving = it.id === servingId;
+    return '<div class="qitem' + (serving ? " serving" : "") + (it.id === lastAddedId && !serving ? " new" : "") + '">' +
+      '<span class="pos">' + (serving ? "&#9654;" : (i + 1)) + "</span>" +
+      '<span class="body"><span class="p">' + esc(it.prompt) + '</span><br>' +
+      '<span class="m">#' + it.id + " &middot; User " + it.user + " &middot; " +
+      (serving ? "being processed by the model…" : "waiting") + "</span></span>" +
+      pBadge(it.priority) + "</div>";
+  }).join("");
+}
+function runProcessor(){
+  if (processorOn) return;
+  processorOn = true;
+  (function step(){
+    var ordered = queueOrder();
+    if (!ordered.length){ processorOn = false; servingId = null; renderQueue(); return; }
+    var item = ordered[0];
+    servingId = item.id; item.status = "serving"; renderQueue();
+    var wait = pq.length > 6 ? 150 : 680;      // drain faster under flood load
+    setTimeout(function(){
+      pq = pq.filter(function(x){ return x.id !== item.id; });
+      servingId = null; renderQueue();
+      if (item.onDone) item.onDone(item);
+      step();
+    }, wait);
+  })();
+}
+
+/* ---------------- simulated model answers ---------------- */
+function modelAnswer(prompt){
+  var p = norm(prompt);
+  if (p.indexOf("trie") !== -1) return "A trie stores strings character by character in a tree, so every prompt sharing a prefix sits under one path — perfect for autocomplete suggestions in O(length of prefix).";
+  if (p.indexOf("binary search tree") !== -1 || /\bbst\b/.test(p)) return "A binary search tree keeps smaller values in the left subtree and larger values in the right subtree, giving O(log n) average search, insert and delete.";
+  if (p.indexOf("avl") !== -1) return "An AVL tree is a self-balancing BST: after each insert or delete it checks balance factors and rotates, so the height — and every search — stays O(log n).";
+  if (p.indexOf("linked list") !== -1) return "A linked list chains nodes together with pointers; insertion and deletion are O(1) at a known position, while access is O(n) because you walk node by node.";
+  if (p.indexOf("stack") !== -1 && p.indexOf("queue") !== -1) return "A stack is LIFO (last in, first out) with one open end; a queue is FIFO (first in, first out), inserting at the rear and removing from the front.";
+  if (p.indexOf("stack") !== -1) return "A stack follows LIFO — push adds to the top, pop removes from the top. It powers undo, recursion and expression evaluation.";
+  if (p.indexOf("queue") !== -1) return "A queue follows FIFO — enqueue at the rear, dequeue from the front, just like a line of students at a counter.";
+  if (p.indexOf("heap") !== -1) return "A heap is a complete binary tree where each parent outranks its children, so the highest-priority request is always at the root — extract-max costs O(log n).";
+  if (p.indexOf("merge sort") !== -1) return "Merge sort splits the array in half, sorts each half recursively, then merges — guaranteed O(n log n) time with O(n) extra space.";
+  if (p.indexOf("quick sort") !== -1) return "Quick sort picks a pivot, partitions smaller elements left and larger right, then sorts each side recursively — O(n log n) on average, and the fastest in our benchmark at 1.00 ms.";
+  if (p.indexOf("binary search") !== -1) return "Binary search halves a sorted array each step, comparing with the middle element — only about log2(n) comparisons, e.g. 14 for 10,000 prompts.";
+  if (p.indexOf("graph") !== -1 || p.indexOf("bfs") !== -1 || p.indexOf("dfs") !== -1) return "BFS explores a graph level by level using a queue; DFS dives down one path first using a stack. Both visit every vertex in O(V + E).";
+  if (p.indexOf("hash") !== -1) return "Hashing maps a key to an index with a hash function for near O(1) lookup; collisions are handled by chaining or open addressing — exactly how our cache finds answers.";
+  if (p.indexOf("recursion") !== -1) return "Recursion is a function calling itself on a smaller input until a base case stops it — each waiting call sits on the call stack.";
+  if (p.indexOf("complexity") !== -1) return "Time complexity describes how running time grows with input size n — O(1) constant, O(log n) halving, O(n) linear, O(n log n) for good sorts, O(n squared) for bubble sort.";
+  if (p.indexOf("sorting") !== -1) return "Sorting arranges data in order so it can be searched efficiently; in our benchmark quick sort sorted 10,000 prompts in 1.00 ms versus bubble sort's 395.8 ms.";
+  return "Simulated model answer for \"" + prompt + "\": generated because this prompt was not in cache. It has now been stored — ask again and the gateway will answer instantly for free.";
+}
+function simulatedLatencyMs(prompt){   // deterministic, plausible model latency
+  var h = 0, p = norm(prompt);
+  for (var i = 0; i < p.length; i++) h = (h * 31 + p.charCodeAt(i)) % 997;
+  return 820 + (h % 560);
+}
+</script>
+
+<script>
+"use strict";
+/* ================= request engine =================
+   One path for every request, exactly like the C++ gateway:
+   rate check -> cache check -> priority queue -> model -> respond. */
+function submitRequest(user, prompt, opts){
+  opts = opts || {};
+  var id = nextReqId++;
+  var rate = rateCheck(user);
+  if (user === ME) renderRate();
+  if (!rate.allowed){
+    session.blocked++; renderSession();
+    logEvent("blocked", "Request #" + id + " from User " + user + " BLOCKED — rate limit " +
+      BENCH.rateLimitPerMinute + "/min exceeded");
+    if (opts.onResult) opts.onResult({status:"blocked", id:id, user:user, prompt:prompt, rateCount:rate.count});
+    return;
+  }
+  var hit = cacheLookup(prompt);
+  if (hit){
+    session.hits++; renderSession(); renderCache();
+    logEvent("hit", "Request #" + id + " (User " + user + ") cache HIT: \"" + norm(prompt) +
+      "\" — answered in 2 ms, saved Rs " + BENCH.costPerModelCallRs);
+    setTimeout(function(){
+      if (opts.onResult) opts.onResult({status:"hit", id:id, user:user, prompt:prompt,
+        answer:hit.answer, hits:hit.hits, latencyMs:2, rateCount:rate.count});
+    }, 90);
+    return;
+  }
+  var prio = opts.priority ? {priority:opts.priority, reason:opts.priorityReason || "assigned by gateway"}
+                           : assignPriority(prompt);
+  var item = {id:id, user:user, prompt:norm(prompt), priority:prio.priority};
+  var position = enqueue(item);
+  logEvent("miss", "Request #" + id + " (User " + user + ") cache MISS: \"" + norm(prompt) +
+    "\" queued at position " + position + " with priority P" + prio.priority);
+  if (opts.onQueued) opts.onQueued({id:id, position:position, priority:prio.priority, reason:prio.reason});
+  item.onDone = function(){
+    var answer = modelAnswer(prompt);
+    var evicted = opts.noCache ? null : cacheStore(prompt, answer);
+    session.misses++; renderSession(); renderCache();
+    logEvent("serve", "Request #" + id + " served by AI model in " + simulatedLatencyMs(prompt) +
+      " ms" + (opts.noCache ? "" : "; answer stored in cache") +
+      (evicted ? "; evicted LRU entry \"" + evicted + "\"" : ""));
+    if (opts.onResult) opts.onResult({status:"miss", id:id, user:user, prompt:prompt, answer:answer,
+      priority:prio.priority, reason:prio.reason, position:position,
+      latencyMs:simulatedLatencyMs(prompt), rateCount:rate.count, evicted:evicted});
+  };
+}
+function renderSession(){
+  $("sessHits").textContent = session.hits;
+  $("sessMiss").textContent = session.misses;
+  $("sessBlocked").textContent = session.blocked;
+  $("sessSaved").textContent = "Rs " + fmt(session.hits * BENCH.costPerModelCallRs);
+}
+function renderHistory(){
+  $("historyList").innerHTML = history.length
+    ? history.slice(0, 6).map(function(h){
+        return "<li>" + esc(h.prompt) + ' <span class="tag ' +
+          (h.status === "hit" ? "ok" : h.status === "blocked" ? "blocked" : "waiting") + '">' +
+          h.status + "</span></li>";
+      }).join("")
+    : '<li style="color:var(--faint)">Nothing asked yet — try the simulator above.</li>';
+  var stack = history.slice(0, 4).map(function(h){ return h.prompt; }).reverse();
+  if (!stack.length) stack = ["what is stack", "explain merge sort with example"];
+  $("stackVisual").innerHTML = stack.map(function(s, i){
+    return '<div class="sbox"><span>' + esc(s) + "</span>" +
+      (i === stack.length - 1 ? '<span class="tag prio">TOP</span>' : "") + "</div>";
+  }).join("");
+}
+
+/* ================= chat UI ================= */
+function addUserMsg(prompt){
+  var div = document.createElement("div");
+  div.className = "msg user"; div.textContent = prompt;
+  $("chatLog").appendChild(div); scrollChat();
+}
+function addGatewayMsg(html, cls){
+  var div = document.createElement("div");
+  div.className = "msg gw " + (cls || ""); div.innerHTML = html;
+  $("chatLog").appendChild(div); scrollChat();
+  return div;
+}
+function scrollChat(){ var c = $("chatLog"); c.scrollTop = c.scrollHeight; }
+
+function ask(prompt){
+  prompt = String(prompt || "").trim();
+  if (!prompt) return;
+  $("chatInput").value = ""; hideSuggestions();
+  addUserMsg(prompt);
+  var pending = null;
+  submitRequest(ME, prompt, {
+    onQueued: function(q){
+      pending = addGatewayMsg(
+        '<div class="meta"><span class="pill plain">Request #' + q.id + '</span>' +
+        '<span class="pill miss">CACHE MISS</span>' +
+        '<span class="pill plain">Priority P' + q.priority + " — " + esc(q.reason) + "</span>" +
+        '<span class="pill plain">Queue position ' + q.position + "</span></div>" +
+        "<p>Not in cache — waiting in the priority queue for the AI model&hellip;</p>", "miss");
+    },
+    onResult: function(r){
+      history.unshift({prompt:norm(prompt), status:r.status}); renderHistory();
+      var html;
+      if (r.status === "blocked"){
+        html = '<div class="meta"><span class="pill plain">Request #' + r.id + '</span>' +
+          '<span class="pill blocked">BLOCKED — RATE LIMIT</span>' +
+          '<span class="pill plain">' + r.rateCount + " / " + BENCH.rateLimitPerMinute + " this minute</span></div>" +
+          "<p>You have sent " + BENCH.rateLimitPerMinute + " requests within a minute, so the gateway blocked this one " +
+          "before it reached the cache or the model. Wait a few seconds and try again — other users are unaffected.</p>";
+        addGatewayMsg(html, "blocked");
+      } else if (r.status === "hit"){
+        html = '<div class="meta"><span class="pill plain">Request #' + r.id + '</span>' +
+          '<span class="pill hit">CACHE HIT</span>' +
+          '<span class="pill plain">2 ms</span>' +
+          '<span class="pill plain">Queue bypassed</span>' +
+          '<span class="pill plain">Saved Rs ' + BENCH.costPerModelCallRs + '</span>' +
+          '<span class="pill plain">Entry hits: ' + fmt(r.hits) + "</span></div>" +
+          "<p>" + esc(r.answer) + "</p>";
+        addGatewayMsg(html, "hit");
+      } else {
+        html = '<div class="meta"><span class="pill plain">Request #' + r.id + '</span>' +
+          '<span class="pill miss">MODEL CALL</span>' +
+          '<span class="pill plain">Priority P' + r.priority + " — " + esc(r.reason) + "</span>" +
+          '<span class="pill plain">Entered queue at position ' + r.position + "</span>" +
+          '<span class="pill plain">' + fmt(r.latencyMs) + ' ms</span>' +
+          '<span class="pill plain">Cost Rs ' + BENCH.costPerModelCallRs + "</span></div>" +
+          "<p>" + esc(r.answer) + "</p>" +
+          '<p class="hint">Answer stored in the LRU cache' +
+          (r.evicted ? ' (evicted least-recently-used: "' + esc(r.evicted) + '")' : "") +
+          " — ask again for an instant, free cache hit.</p>";
+        if (pending){ pending.innerHTML = html; pending.className = "msg gw miss"; scrollChat(); }
+        else addGatewayMsg(html, "miss");
+      }
+    }
+  });
+}
+
+/* suggestions dropdown (prefix filter over the exported prompt index) */
+function hideSuggestions(){ $("suggestions").className = "suggestions"; $("suggestions").innerHTML = ""; }
+function showSuggestions(text){
+  var q = norm(text), box = $("suggestions");
+  if (!q){ hideSuggestions(); return; }
+  var matches = arr(D.suggestions).filter(function(s){ return norm(s.prompt).indexOf(q) !== -1; }).slice(0, 6);
+  if (!matches.length){ hideSuggestions(); return; }
+  box.innerHTML = matches.map(function(s){
+    var p = s.prompt, i = norm(p).indexOf(q);
+    var shown = esc(p.slice(0, i)) + "<mark>" + esc(p.slice(i, i + q.length)) + "</mark>" + esc(p.slice(i + q.length));
+    return '<button type="button" class="sug" data-prompt="' + esc(p) + '"><span>' + shown +
+      '</span><span class="freq">' + fmt(s.frequency) + " asks</span></button>";
+  }).join("");
+  box.className = "suggestions open";
+  Array.prototype.forEach.call(box.querySelectorAll(".sug"), function(btn){
+    btn.addEventListener("click", function(){ ask(btn.getAttribute("data-prompt")); });
+  });
+}
+
+/* ================= flood test ================= */
+var flooding = false;
+function floodTest(){
+  if (flooding) return;
+  flooding = true;
+  var btn = $("floodBtn"); btn.disabled = true; btn.textContent = "Flooding… watch the queue";
+  var box = $("floodResult"); box.style.display = "block";
+  var total = 30, sent = 0, accepted = 0, blocked = 0, served = 0;
+  var topics = ["avl tree","heap","graph","hashing","recursion","sorting","queue","stack","trie","linked list"];
+  function update(){
+    box.innerHTML = "<b>Flood test running:</b> User #999 sent <b>" + sent + " / " + total + "</b> requests &middot; " +
+      "accepted <b>" + accepted + "</b> &middot; blocked <b>" + blocked + "</b> &middot; served so far <b>" + served + "</b>";
+  }
+  update();
+  logEvent("info", "Flood test started: User 999 sending 30 rapid requests");
+  var timer = setInterval(function(){
+    if (sent >= total){
+      clearInterval(timer);
+      var check = setInterval(function(){
+        if (served + blocked >= total){
+          clearInterval(check); flooding = false;
+          btn.disabled = false; btn.textContent = "Flood Test — 30 rapid requests, one user";
+          box.innerHTML = "<b>Flood contained.</b> User #999 sent 30 requests: <b>" + accepted +
+            "</b> were accepted (rate limit " + BENCH.rateLimitPerMinute + "/min) and <b>" + blocked +
+            "</b> were blocked before reaching the model. Meanwhile the urgent normal user jumped ahead of " +
+            "the low-priority flood in the heap — exactly the benchmark behaviour behind the 621 blocked requests.";
+          logEvent("info", "Flood test finished: " + accepted + " accepted, " + blocked + " blocked");
+        }
+      }, 250);
+      return;
+    }
+    sent++;
+    var prompt = "flood request " + sent + ": explain " + topics[sent % topics.length] + " part " + sent;
+    submitRequest(999, prompt, {
+      priority: 1, priorityReason: "flood traffic deprioritised", noCache: true,
+      onQueued: function(){ accepted++; update(); },
+      onResult: function(r){
+        if (r.status === "blocked"){ blocked++; }
+        else { served++; }
+        update();
+      }
+    });
+    if (sent === 15){
+      submitRequest(42, "urgent: explain avl tree before exam", {
+        onResult: function(r){
+          logEvent("info", "Normal User 42 was served during the flood (priority P5 jumped the queue) — request #" + r.id);
+        }
+      });
+    }
+    update();
+  }, 110);
+}
+
+function resetDemo(){
+  pq = []; servingId = null; rateWindows = {}; history = [];
+  session = {hits:0, misses:0, blocked:0};
+  seedCache(); renderCache(); renderQueue(); renderSession(); renderHistory(); renderRate();
+  $("chatLog").innerHTML = ""; $("floodResult").style.display = "none";
+  logEvent("info", "Demo reset — cache reseeded from the benchmark export");
+  welcomeMsg();
+}
+function welcomeMsg(){
+  addGatewayMsg('<div class="meta"><span class="pill hit">GATEWAY ONLINE</span>' +
+    '<span class="pill plain">Cache: ' + cache.size + ' answers ready</span>' +
+    '<span class="pill plain">Rate limit: ' + BENCH.rateLimitPerMinute + '/min</span></div>' +
+    "<p>Assalam-o-Alaikum! Ask me a Data Structures question. Cached prompts answer in ~2 ms for free; " +
+    "new prompts join the priority queue and call the model once, then get cached.</p>", "hit");
+}
+</script>
+
+<script>
+"use strict";
+/* ================= pipeline + step mode ================= */
+var STAGES = [
+  {t:"Receive",       s:"request arrives, ID assigned"},
+  {t:"Rate Check",    s:"20 / minute per user"},
+  {t:"Cache Check",   s:"LRU lookup, O(1)"},
+  {t:"Priority Queue",s:"max-heap, P5 first"},
+  {t:"Process",       s:"cache or AI model"},
+  {t:"Respond",       s:"answer + cost accounted"}
+];
+function renderPipe(id){
+  $(id).innerHTML = STAGES.map(function(st, i){
+    return '<div class="stage" id="' + id + "-stage-" + i + '"><div class="n">' + (i + 1) + '</div>' +
+      '<div class="t">' + st.t + '</div><div class="s">' + st.s + "</div></div>" +
+      (i < STAGES.length - 1 ? '<div class="pipe-arrow">&rarr;</div>' : "");
+  }).join("");
+}
+function paintPipe(id, active, failed){
+  STAGES.forEach(function(_, i){
+    var el = $(id + "-stage-" + i);
+    el.className = "stage" + (i < active ? " done" : i === active ? (failed ? " failed" : " active") : "");
+    el.querySelector(".n").innerHTML = i < active ? "&#10003;" : (i + 1);
+  });
+}
+
+var step = null, stepTimer = null;
+function stepStart(){
+  clearInterval(stepTimer); stepTimer = null;
+  var prompt = $("stepInput").value.trim() || "what is binary search tree";
+  step = {prompt:prompt, stage:-1, id:nextReqId++, done:false, blocked:false, hit:null,
+          priority:null, reason:"", position:null, rateCount:null, answer:"", evicted:null};
+  $("stepNextBtn").disabled = false; $("stepAutoBtn").disabled = false;
+  $("stepNextBtn").textContent = "Next Step →";
+  paintPipe("pipeStep", -1, false);
+  $("stepDetail").innerHTML = '<p class="big">Request #' + step.id + ' created</p>' +
+    "<p>Prompt: <b>\"" + esc(prompt) + "\"</b> from User " + ME +
+    ". Press <b>Next Step</b> to run it through the gateway, one stage at a time.</p>";
+  logEvent("info", "Step mode: request #" + step.id + " created for \"" + norm(prompt) + "\"");
+}
+function stepNext(){
+  if (!step || step.done) return;
+  step.stage++;
+  var s = step.stage, title = "", body = "";
+  if (s === 0){
+    title = "Stage 1 — Receive";
+    body = "The gateway accepts the request and stamps it <b>#" + step.id + "</b> at " + nowTime() +
+      ". The prompt is normalised to <b>\"" + esc(norm(step.prompt)) +
+      "\"</b> (lowercase, trimmed) so that \"What is a Stack?\" and \"what is a stack\" share one cache entry.";
+  } else if (s === 1){
+    var rate = rateCheck(ME); renderRate();
+    step.rateCount = rate.count;
+    if (!rate.allowed){
+      step.blocked = true; step.done = true;
+      title = "Stage 2 — Rate Check: BLOCKED";
+      body = "User " + ME + " has already sent <b>" + rate.count + " requests</b> in the last minute " +
+        "(limit " + BENCH.rateLimitPerMinute + "). The request is rejected here — it never reaches the cache, " +
+        "the queue or the model, so a flood costs the system almost nothing. This is how <b>621</b> benchmark " +
+        "requests were stopped. Reset the demo or wait a minute to try again.";
+      paintPipe("pipeStep", 1, true);
+      finishStep(title, body);
+      session.blocked++; renderSession();
+      logEvent("blocked", "Step mode request #" + step.id + " blocked at rate check (" + rate.count + "/min)");
+      return;
+    }
+    title = "Stage 2 — Rate Check: passed";
+    body = "Sliding-window counter for User " + ME + ": <b>" + rate.count + " / " + BENCH.rateLimitPerMinute +
+      "</b> requests this minute. Under the limit, so the request proceeds. A flooding user would be stopped " +
+      "at exactly this stage.";
+  } else if (s === 2){
+    var entry = cache.get(norm(step.prompt));
+    step.hit = !!entry;
+    title = "Stage 3 — Cache Check: " + (step.hit ? "HIT" : "MISS");
+    body = step.hit
+      ? "Hash-map lookup finds <b>\"" + esc(norm(step.prompt)) + "\"</b> in the LRU cache (already served " +
+        fmt(entry.hits) + " times). No queue, no model call, no cost — the answer is already here."
+      : "Hash-map lookup finds nothing for <b>\"" + esc(norm(step.prompt)) + "\"</b>. The gateway must call " +
+        "the AI model once — and will cache the answer so this never has to happen again for this prompt.";
+  } else if (s === 3){
+    if (step.hit){
+      title = "Stage 4 — Priority Queue: bypassed";
+      body = "Cache hits skip the queue completely. That is why the average response stays fast even when " +
+        "the model queue is busy — in the benchmark, <b>79.2%</b> of requests took this shortcut.";
+    } else {
+      var prio = assignPriority(step.prompt);
+      step.priority = prio.priority; step.reason = prio.reason;
+      step.position = pq.filter(function(x){ return x.priority > prio.priority; }).length + 1;
+      title = "Stage 4 — Priority Queue: P" + prio.priority;
+      body = "Priority assigned: <b>P" + prio.priority + "</b> (" + esc(prio.reason) +
+        "). The request enters the max-heap at position <b>" + step.position +
+        "</b>; higher-priority requests are extracted first in O(log n), equal priorities keep FIFO order.";
+    }
+  } else if (s === 4){
+    if (step.hit){
+      var e = cacheLookup(step.prompt);
+      step.answer = e.answer;
+      title = "Stage 5 — Process: served from cache";
+      body = "The stored answer is read from the linked-list node and promoted to most-recently-used, so " +
+        "popular answers survive eviction. Processing time: <b>~2 ms</b>, model cost: <b>Rs 0</b>.";
+    } else {
+      step.answer = modelAnswer(step.prompt);
+      step.evicted = cacheStore(step.prompt, step.answer);
+      renderCache();
+      title = "Stage 5 — Process: AI model call";
+      body = "The model generates the answer in <b>" + fmt(simulatedLatencyMs(step.prompt)) +
+        " ms</b> at a cost of <b>Rs " + BENCH.costPerModelCallRs + "</b>. The answer is inserted at the head " +
+        "of the LRU cache" + (step.evicted ? ", evicting the least-recently-used entry <b>\"" + esc(step.evicted) + "\"</b>" : "") +
+        " — the next student asking this gets it free.";
+    }
+  } else if (s === 5){
+    step.done = true;
+    if (step.hit){ session.hits++; } else { session.misses++; }
+    renderSession();
+    history.unshift({prompt:norm(step.prompt), status:step.hit ? "hit" : "miss"}); renderHistory();
+    title = "Stage 6 — Respond";
+    body = "<b>Answer:</b> " + esc(step.answer) + "<br><br>Total gateway time: <b>" +
+      (step.hit ? "2 ms" : fmt(simulatedLatencyMs(step.prompt)) + " ms") + "</b> &middot; model cost: <b>" +
+      (step.hit ? "Rs 0 (saved Rs " + BENCH.costPerModelCallRs + ")" : "Rs " + BENCH.costPerModelCallRs) +
+      "</b> &middot; rate window now <b>" + step.rateCount + " / " + BENCH.rateLimitPerMinute + "</b>. " +
+      (step.hit ? "Run it again — it will hit every time." : "Run the same prompt again and watch Stage 3 turn into a HIT.");
+    paintPipe("pipeStep", STAGES.length, false);
+    finishStep(title, body);
+    logEvent(step.hit ? "hit" : "serve", "Step mode request #" + step.id + " completed (" +
+      (step.hit ? "cache hit" : "model call") + ")");
+    return;
+  }
+  paintPipe("pipeStep", s, false);
+  $("stepDetail").innerHTML = '<p class="big">' + title + "</p><p>" + body + "</p>";
+}
+function finishStep(title, body){
+  $("stepDetail").innerHTML = '<p class="big">' + title + "</p><p>" + body + "</p>";
+  $("stepNextBtn").disabled = true; $("stepAutoBtn").disabled = true;
+  clearInterval(stepTimer); stepTimer = null;
+}
+function stepAuto(){
+  if (!step || step.done) return;
+  clearInterval(stepTimer);
+  stepTimer = setInterval(function(){
+    if (!step || step.done){ clearInterval(stepTimer); stepTimer = null; return; }
+    stepNext();
+  }, 1250);
+  stepNext();
+}
+</script>
+
+<script>
+"use strict";
+/* ================= hand-drawn canvas charts ================= */
+function setupCanvas(cv, cssHeight){
+  var dpr = window.devicePixelRatio || 1;
+  var w = cv.parentElement.clientWidth - 4;
+  cv.style.width = w + "px"; cv.style.height = cssHeight + "px";
+  cv.width = Math.round(w * dpr); cv.height = Math.round(cssHeight * dpr);
+  var ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return {ctx:ctx, w:w, h:cssHeight};
+}
+function roundRect(ctx, x, y, w, h, r){
+  r = Math.min(r, w / 2, h);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+}
+var sortScale = "log", chartProgress = {sorting:0, cache:0, donut:0};
+function sortingRows(){
+  var rows = arr(D.sorting).filter(function(r){ return Number(r.size) === 10000 && r.order === "random"; });
+  return rows.length ? rows : arr(EMBEDDED.sorting);
+}
+function drawSorting(){
+  var cv = $("sortingChart"); if (!cv) return;
+  var s = setupCanvas(cv, 300), ctx = s.ctx;
+  var rows = sortingRows().slice().sort(function(a,b){ return b.timeMs - a.timeMs; });
+  var padL = 8, padR = 8, padT = 30, padB = 46;
+  var plotW = s.w - padL - padR, plotH = s.h - padT - padB;
+  var max = Math.max.apply(null, rows.map(function(r){ return r.timeMs; }));
+  var val = function(v){ return sortScale === "log" ? Math.log10(v + 1) / Math.log10(max + 1) : v / max; };
+  /* gridlines */
+  ctx.strokeStyle = "rgba(148,184,255,.13)"; ctx.lineWidth = 1;
+  ctx.fillStyle = "#64769a"; ctx.font = "11px 'Segoe UI',sans-serif"; ctx.textAlign = "left";
+  [0, .25, .5, .75, 1].forEach(function(f){
+    var y = padT + plotH * (1 - f);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(s.w - padR, y); ctx.stroke();
+    var label = sortScale === "log"
+      ? (Math.pow(10, f * Math.log10(max + 1)) - 1).toFixed(f === 0 ? 0 : 0) + " ms"
+      : Math.round(max * f) + " ms";
+    ctx.fillText(label, padL + 2, y - 4);
+  });
+  var slot = plotW / rows.length, barW = Math.min(64, slot * 0.58);
+  rows.forEach(function(r, i){
+    var cx = padL + slot * i + slot / 2;
+    var bh = Math.max(3, val(r.timeMs) * plotH * chartProgress.sorting);
+    var slow = /bubble|selection|insertion/i.test(r.algorithm);
+    var grad = ctx.createLinearGradient(0, padT + plotH - bh, 0, padT + plotH);
+    if (slow){ grad.addColorStop(0, "#fb7185"); grad.addColorStop(1, "#9f1239"); }
+    else { grad.addColorStop(0, "#22d3ee"); grad.addColorStop(1, "#1d4ed8"); }
+    ctx.fillStyle = grad;
+    roundRect(ctx, cx - barW / 2, padT + plotH - bh, barW, bh, 7); ctx.fill();
+    ctx.fillStyle = "#e8eefb"; ctx.font = "bold 12.5px 'Segoe UI',sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(r.timeMs >= 10 ? r.timeMs.toFixed(1) : r.timeMs.toFixed(2), cx, padT + plotH - bh - 8);
+    ctx.fillStyle = "#93a5c4"; ctx.font = "11.5px 'Segoe UI',sans-serif";
+    ctx.fillText(r.algorithm.replace(" Sort", ""), cx, s.h - 26);
+    ctx.fillStyle = "#64769a"; ctx.font = "10.5px 'Segoe UI',sans-serif";
+    ctx.fillText(slow ? "O(n²)" : "O(n log n)", cx, s.h - 11);
+  });
+}
+function drawCacheChart(){
+  var cv = $("cacheChart"); if (!cv) return;
+  var s = setupCanvas(cv, 300), ctx = s.ctx;
+  var data = [
+    {label:"Cache OFF", sub:"every request calls the model", v:BENCH.cacheOffModelCalls, c1:"#fb7185", c2:"#9f1239"},
+    {label:"Cache ON",  sub:"LRU cache answers repeats",    v:BENCH.cacheOnModelCalls,  c1:"#34d399", c2:"#047857"}
+  ];
+  var padT = 42, padB = 52, plotH = s.h - padT - padB, max = 5000;
+  ctx.strokeStyle = "rgba(148,184,255,.13)"; ctx.lineWidth = 1;
+  ctx.fillStyle = "#64769a"; ctx.font = "11px 'Segoe UI',sans-serif"; ctx.textAlign = "left";
+  [0, .25, .5, .75, 1].forEach(function(f){
+    var y = padT + plotH * (1 - f);
+    ctx.beginPath(); ctx.moveTo(8, y); ctx.lineTo(s.w - 8, y); ctx.stroke();
+    ctx.fillText(fmt(max * f), 10, y - 4);
+  });
+  var slot = s.w / 2, barW = Math.min(150, slot * 0.44);
+  data.forEach(function(d, i){
+    var cx = slot * i + slot / 2;
+    var bh = Math.max(3, d.v / max * plotH * chartProgress.cache);
+    var grad = ctx.createLinearGradient(0, padT + plotH - bh, 0, padT + plotH);
+    grad.addColorStop(0, d.c1); grad.addColorStop(1, d.c2);
+    ctx.fillStyle = grad;
+    roundRect(ctx, cx - barW / 2, padT + plotH - bh, barW, bh, 9); ctx.fill();
+    ctx.fillStyle = "#e8eefb"; ctx.font = "bold 19px 'Segoe UI',sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(fmt(Math.round(d.v * chartProgress.cache)), cx, padT + plotH - bh - 12);
+    ctx.fillStyle = "#e8eefb"; ctx.font = "bold 14px 'Segoe UI',sans-serif";
+    ctx.fillText(d.label, cx, s.h - 30);
+    ctx.fillStyle = "#64769a"; ctx.font = "11.5px 'Segoe UI',sans-serif";
+    ctx.fillText(d.sub, cx, s.h - 13);
+  });
+  /* reduction callout */
+  if (chartProgress.cache > 0.85){
+    ctx.fillStyle = "#a7f3d0"; ctx.font = "bold 14px 'Segoe UI',sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("−76.6% model calls", s.w / 2, 24);
+  }
+}
+function drawDonut(){
+  var cv = $("donutChart"); if (!cv) return;
+  var dpr = window.devicePixelRatio || 1;
+  cv.width = 220 * dpr; cv.height = 220 * dpr;
+  cv.style.width = "220px"; cv.style.height = "220px";
+  var ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var st = D.stats || {};
+  var hits = Number(st.cacheHits) || 37093, miss = Number(st.cacheMisses) || 9752;
+  var frac = hits / (hits + miss) * chartProgress.donut;
+  var cx = 110, cy = 110, r = 88, lw = 26, start = -Math.PI / 2;
+  ctx.lineWidth = lw; ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(251,191,36,.85)";
+  ctx.beginPath(); ctx.arc(cx, cy, r, start, start + Math.PI * 2 * chartProgress.donut); ctx.stroke();
+  ctx.strokeStyle = "#34d399";
+  ctx.beginPath(); ctx.arc(cx, cy, r, start, start + Math.PI * 2 * frac); ctx.stroke();
+  ctx.fillStyle = "#e8eefb"; ctx.textAlign = "center";
+  ctx.font = "bold 34px 'Segoe UI',sans-serif";
+  ctx.fillText((79.2 * chartProgress.donut).toFixed(1) + "%", cx, cy + 4);
+  ctx.fillStyle = "#93a5c4"; ctx.font = "12px 'Segoe UI',sans-serif";
+  ctx.fillText("cache hit rate", cx, cy + 26);
+}
+function animateChart(key, draw){
+  var t0 = null;
+  function frame(ts){
+    if (!t0) t0 = ts;
+    var p = Math.min(1, (ts - t0) / 950);
+    chartProgress[key] = 1 - Math.pow(1 - p, 3);
+    draw();
+    if (p < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+function drawAllCharts(){ drawSorting(); drawCacheChart(); drawDonut(); }
+
+/* ================= module panels ================= */
+function barRow(label, value, max, text, cls){
+  var pct = max > 0 ? Math.max(1.2, value / max * 100) : 0;
+  return '<div class="bar-row"><div>' + esc(label) + '</div><div class="bar-track">' +
+    '<div class="bar-fill ' + (cls || "") + '" style="width:' + pct + '%"></div></div>' +
+    '<div class="bar-val">' + esc(text) + "</div></div>";
+}
+function renderEvidenceBars(){
+  var searching = arr(D.searching).filter(function(r){ return Number(r.size) === 10000; });
+  var lin = searching.filter(function(r){ return /linear/i.test(r.algorithm); })[0] || {comparisons:10000};
+  var bin = searching.filter(function(r){ return /binary/i.test(r.algorithm); })[0] || {comparisons:14};
+  /* log-scaled widths so 14 stays visible next to 10,000 */
+  var lw = function(v){ return Math.log10(v + 1); };
+  $("searchBars").innerHTML =
+    barRow("Linear search", lw(lin.comparisons), lw(lin.comparisons), fmt(lin.comparisons) + " comparisons", "red") +
+    barRow("Binary search", lw(bin.comparisons), lw(lin.comparisons), fmt(bin.comparisons) + " comparisons", "green");
+  var t = D.trees || {};
+  var bst = Number(t.bstHeight) || 21, avl = Number(t.avlHeight) || 13;
+  $("treeBars").innerHTML =
+    barRow("Plain BST (benchmark)", bst, BENCH.sortedBstHeight > 0 ? 24 : bst, "height " + bst, "amber") +
+    barRow("AVL tree (benchmark)", avl, 24, "height " + avl, "green") +
+    barRow("Plain BST (sorted input)", lw(BENCH.sortedBstHeight), lw(BENCH.sortedBstHeight), "height 1,000", "red") +
+    barRow("AVL tree (sorted input)", lw(BENCH.sortedAvlHeight), lw(BENCH.sortedBstHeight), "height 10", "green");
+}
+function renderModules(){
+  var cx = {"Bubble Sort":"O(n²)","Insertion Sort":"O(n²)","Selection Sort":"O(n²)",
+            "Merge Sort":"O(n log n)","Quick Sort":"O(n log n)","Heap Sort":"O(n log n)"};
+  $("m1Body").innerHTML = sortingRows().map(function(r){
+    return "<tr><td><b>" + esc(r.algorithm) + '</b></td><td><span class="tag cx">' + (cx[r.algorithm] || "") +
+      '</span></td><td class="num">' + fmt(r.comparisons) + '</td><td class="num">' +
+      Number(r.timeMs).toFixed(2) + "</td></tr>";
+  }).join("");
+  $("blockedBody").innerHTML = arr(D.blockedUsers).length ? arr(D.blockedUsers).map(function(b){
+    return "<tr><td>User " + esc(b.userId) + '</td><td class="num">' + fmt(b.requestsInWindow) +
+      '</td><td><span class="tag blocked">' + esc(b.status || "blocked") + "</span></td></tr>";
+  }).join("") : '<tr><td colspan="3" class="empty">No blocked users in the export.</td></tr>';
+  $("suggestionChips").innerHTML = arr(D.suggestions).slice(0, 8).map(function(s){
+    return '<button type="button" class="chip-btn" data-ask="' + esc(s.prompt) + '">' + esc(s.prompt) +
+      " &middot; " + fmt(s.frequency) + "</button>";
+  }).join("");
+  var heap = arr(D.heap).slice().sort(function(a,b){ return b.priority - a.priority; });
+  $("heapBody").innerHTML = heap.map(function(h, i){
+    return "<tr><td>" + (i + 1) + (i === 0 ? ' <span class="tag ok">TOP</span>' : "") + "</td><td>#" +
+      esc(h.id) + " — " + esc(h.prompt) + '</td><td class="num">' + pBadge(Number(h.priority) || 1) + "</td></tr>";
+  }).join("");
+  renderGraph([]);
+  renderEvidenceBars();
+}
+
+/* topic graph + BFS */
+function graphData(){
+  var g = D.graph || {};
+  return {topics:arr(g.topics), edges:arr(g.edges), recs:arr(g.recommendations)};
+}
+function renderGraph(visited){
+  var g = graphData(), cx = 260, cy = 140, R = 104, pos = {};
+  g.topics.forEach(function(t, i){
+    var a = 2 * Math.PI * i / Math.max(g.topics.length, 1) - Math.PI / 2;
+    pos[t] = [cx + R * Math.cos(a), cy + R * Math.sin(a)];
+  });
+  var out = "";
+  g.edges.forEach(function(e){
+    if (pos[e[0]] && pos[e[1]])
+      out += '<line x1="' + pos[e[0]][0].toFixed(1) + '" y1="' + pos[e[0]][1].toFixed(1) +
+        '" x2="' + pos[e[1]][0].toFixed(1) + '" y2="' + pos[e[1]][1].toFixed(1) +
+        '" stroke="rgba(148,184,255,.35)" stroke-width="1.6"/>';
+  });
+  g.topics.forEach(function(t){
+    var isRec = g.recs.indexOf(t) !== -1, isVis = visited.indexOf(t) !== -1;
+    out += '<circle cx="' + pos[t][0].toFixed(1) + '" cy="' + pos[t][1].toFixed(1) + '" r="21" fill="' +
+      (isVis ? "#22d3ee" : isRec ? "#059669" : "#1e3a5f") +
+      '" stroke="' + (isVis ? "#a5f3fc" : "rgba(148,184,255,.6)") + '" stroke-width="2"/>' +
+      '<text x="' + pos[t][0].toFixed(1) + '" y="' + (pos[t][1] + 37).toFixed(1) +
+      '" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c7d7f2">' + esc(t) + "</text>" +
+      (isVis ? '<text x="' + pos[t][0].toFixed(1) + '" y="' + (pos[t][1] + 5).toFixed(1) +
+        '" text-anchor="middle" font-size="13" font-weight="800" fill="#04121f">' +
+        (visited.indexOf(t) + 1) + "</text>" : "");
+  });
+  $("graphSvg").innerHTML = out;
+}
+function runBfs(){
+  var g = graphData(), adj = {};
+  g.topics.forEach(function(t){ adj[t] = []; });
+  g.edges.forEach(function(e){
+    if (adj[e[0]] && adj[e[1]]){ adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); }
+  });
+  var start = adj["trees"] ? "trees" : g.topics[0];
+  var seen = {}, order = [], queue = [start]; seen[start] = true;
+  while (queue.length){
+    var cur = queue.shift(); order.push(cur);
+    (adj[cur] || []).forEach(function(n){ if (!seen[n]){ seen[n] = true; queue.push(n); } });
+  }
+  $("bfsBtn").disabled = true;
+  $("bfsOrder").innerHTML = "";
+  var i = 0;
+  (function tick(){
+    i++;
+    renderGraph(order.slice(0, i));
+    $("bfsOrder").innerHTML = order.slice(0, i).map(function(t, j){
+      return '<span class="chip' + (j === i - 1 ? " visited" : "") + '">' + (j + 1) + ". " + esc(t) + "</span>";
+    }).join("");
+    $("bfsStatus").textContent = i < order.length
+      ? "BFS queue visiting level by level… (" + i + " / " + order.length + ")"
+      : "BFS complete: " + order.join(" → ") + ". Nearest topics are recommended first.";
+    if (i < order.length) setTimeout(tick, 620);
+    else $("bfsBtn").disabled = false;
+  })();
+  logEvent("info", "BFS recommendation run from \"" + start + "\": " + order.join(" → "));
+}
+
+/* ================= M4 expression demo ================= */
+function evalExpression(src){
+  var tokens = src.replace(/\s+/g, "").match(/(\d+\.?\d*|[+\-*/()])/g);
+  if (!tokens || tokens.join("") !== src.replace(/\s+/g, "")) throw new Error("Only numbers, + - * / and brackets are supported.");
+  var prec = {"+":1, "-":1, "*":2, "/":2}, out = [], ops = [], steps = [];
+  tokens.forEach(function(tok){
+    if (/^\d/.test(tok)){ out.push(tok); }
+    else if (tok === "("){ ops.push(tok); }
+    else if (tok === ")"){
+      while (ops.length && ops[ops.length - 1] !== "(") out.push(ops.pop());
+      if (!ops.length) throw new Error("Mismatched brackets.");
+      ops.pop();
+    } else {
+      while (ops.length && ops[ops.length - 1] !== "(" && prec[ops[ops.length - 1]] >= prec[tok])
+        out.push(ops.pop());
+      ops.push(tok);
+    }
+    steps.push(tok + "  →  output [" + out.join(" ") + "]  stack [" + ops.join(" ") + "]");
+  });
+  while (ops.length){
+    var op = ops.pop();
+    if (op === "(") throw new Error("Mismatched brackets.");
+    out.push(op);
+  }
+  var stack = [];
+  out.forEach(function(tok){
+    if (/^\d/.test(tok)) stack.push(parseFloat(tok));
+    else {
+      var b = stack.pop(), a = stack.pop();
+      if (a === undefined || b === undefined) throw new Error("Invalid expression.");
+      stack.push(tok === "+" ? a + b : tok === "-" ? a - b : tok === "*" ? a * b : a / b);
+    }
+  });
+  if (stack.length !== 1 || !isFinite(stack[0])) throw new Error("Invalid expression (division by zero?).");
+  return {postfix:out.join(" "), result:Math.round(stack[0] * 1e10) / 1e10, steps:steps};
+}
+function runExpression(){
+  var src = $("exprInput").value;
+  try {
+    var r = evalExpression(src);
+    $("exprResult").innerHTML = "Infix: <b>" + esc(src) + "</b><br>Postfix: <b class=\"mono\">" + esc(r.postfix) +
+      "</b><br>Result: <b>" + r.result + "</b> — answered locally by the stack, no model call needed." +
+      '<div class="mono" style="font-size:12px;color:var(--muted);margin-top:9px">' +
+      r.steps.map(esc).join("<br>") + "</div>";
+    logEvent("info", "Expression \"" + src + "\" evaluated locally = " + r.result + " (postfix: " + r.postfix + ")");
+  } catch (e) {
+    $("exprResult").innerHTML = "<b>Could not evaluate:</b> " + esc(e.message);
+  }
+}
+</script>
+
+<script>
+"use strict";
+/* ================= init ================= */
+function animateCounters(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-count]"), function(el){
+    var target = parseFloat(el.getAttribute("data-count"));
+    var dec = parseInt(el.getAttribute("data-decimals") || "0", 10);
+    var t0 = null;
+    function frame(ts){
+      if (!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0) / 1300);
+      var v = target * (1 - Math.pow(1 - p, 3));
+      el.textContent = dec ? v.toFixed(dec) : fmt(Math.round(v));
+      if (p < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  });
+}
+function seedLiveQueue(){
+  /* The exported waiting queue comes alive: highest priority served first. */
+  arr(D.queue).forEach(function(q){
+    var item = {id:Number(q.id) || nextReqId++, user:q.userId, prompt:q.prompt,
+                priority:Number(q.priority) || 1};
+    item.onDone = function(it){
+      logEvent("serve", "Exported request #" + it.id + " (User " + it.user + ", P" + it.priority +
+        ") served from the priority queue");
+    };
+    enqueue(item);
+  });
+}
+function renderAll(){
+  seedCache(); renderCache(); renderModules(); renderSession(); renderHistory(); renderRate();
+  drawAllCharts();
+}
+function applyData(d, isLive){
+  D = d;
+  var badge = $("dataSourceBadge");
+  if (isLive){
+    badge.textContent = "● Live data loaded from ../data.json (C++ export)";
+    badge.className = "badge ok";
+  } else {
+    badge.textContent = "● Embedded benchmark export (open via a server to load ../data.json live)";
+    badge.className = "badge warn";
+  }
+  renderAll();
+  seedLiveQueue();
+  logEvent("info", "Gateway started — " + fmt((D.stats || {}).promptsLoaded || 10000) +
+    " prompts indexed, cache seeded with " + cache.size + " answers" +
+    (isLive ? " (live ../data.json)" : " (embedded export)"));
+}
+function loadData(){
+  if (!window.fetch){ applyData(JSON.parse(JSON.stringify(EMBEDDED)), false); return; }
+  fetch("../data.json", {cache:"no-store"})
+    .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function(d){ applyData(d, true); })
+    .catch(function(){
+      fetch("data.json", {cache:"no-store"})
+        .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function(d){ applyData(d, true); })
+        .catch(function(){ applyData(JSON.parse(JSON.stringify(EMBEDDED)), false); });
+    });
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+  renderPipe("pipeOverview"); renderPipe("pipeStep");
+  paintPipe("pipeOverview", STAGES.length, false);
+  animateCounters();
+  welcomeMsg();
+  loadData();
+
+  /* chat wiring */
+  $("sendBtn").addEventListener("click", function(){ ask($("chatInput").value); });
+  $("chatInput").addEventListener("keydown", function(e){
+    if (e.key === "Enter") ask($("chatInput").value);
+  });
+  $("chatInput").addEventListener("input", function(){ showSuggestions($("chatInput").value); });
+  document.addEventListener("click", function(e){
+    if (!e.target.closest || (!e.target.closest("#suggestions") && e.target.id !== "chatInput"))
+      hideSuggestions();
+    var askBtn = e.target.closest ? e.target.closest("[data-ask]") : null;
+    if (askBtn){
+      document.getElementById("live").scrollIntoView({behavior:"smooth", block:"start"});
+      ask(askBtn.getAttribute("data-ask"));
+    }
+  });
+  $("floodBtn").addEventListener("click", floodTest);
+  $("resetBtn").addEventListener("click", resetDemo);
+
+  /* step mode wiring */
+  $("stepStartBtn").addEventListener("click", stepStart);
+  $("stepNextBtn").addEventListener("click", stepNext);
+  $("stepAutoBtn").addEventListener("click", stepAuto);
+  $("stepInput").addEventListener("keydown", function(e){ if (e.key === "Enter") stepStart(); });
+
+  /* modules wiring */
+  $("exprBtn").addEventListener("click", runExpression);
+  $("exprInput").addEventListener("keydown", function(e){ if (e.key === "Enter") runExpression(); });
+  $("bfsBtn").addEventListener("click", runBfs);
+
+  /* sorting scale toggle */
+  Array.prototype.forEach.call($("sortScaleSeg").querySelectorAll("button"), function(btn){
+    btn.addEventListener("click", function(){
+      sortScale = btn.getAttribute("data-scale");
+      Array.prototype.forEach.call($("sortScaleSeg").querySelectorAll("button"), function(b){
+        b.className = b === btn ? "on" : "";
+      });
+      animateChart("sorting", drawSorting);
+    });
+  });
+
+  /* animate charts when scrolled into view (fallback: immediately) */
+  var chartJobs = [
+    {el:$("sortingChart"), run:function(){ animateChart("sorting", drawSorting); }},
+    {el:$("cacheChart"),   run:function(){ animateChart("cache", drawCacheChart); }},
+    {el:$("donutChart"),   run:function(){ animateChart("donut", drawDonut); }}
+  ];
+  if ("IntersectionObserver" in window){
+    var seen = new WeakSet();
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting && !seen.has(en.target)){
+          seen.add(en.target);
+          chartJobs.forEach(function(j){ if (j.el === en.target) j.run(); });
+        }
+      });
+    }, {threshold:0.25});
+    chartJobs.forEach(function(j){ io.observe(j.el); });
+  } else {
+    chartJobs.forEach(function(j){ j.run(); });
+  }
+  var resizeTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(drawAllCharts, 160);
+  });
+  setInterval(renderRate, 5000);   // keep the rate window honest as time passes
+});
+</script>
+</body>
+</html>
