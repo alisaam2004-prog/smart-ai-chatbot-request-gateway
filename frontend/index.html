@@ -821,7 +821,7 @@ function queueOrder(){               // highest priority first, FIFO within a pr
 function enqueue(item){
   item.seq = ++seq; item.status = "waiting";
   pq.push(item); lastAddedId = item.id;
-  renderQueue(); runProcessor();
+  renderQueue();
   return queueOrder().indexOf(item) + 1;
 }
 function renderQueue(){
@@ -840,22 +840,25 @@ function renderQueue(){
       pBadge(it.priority) + "</div>";
   }).join("");
 }
-function runProcessor(){
-  if (processorOn) return;
-  processorOn = true;
-  (function step(){
-    var ordered = queueOrder();
-    if (!ordered.length){ processorOn = false; servingId = null; renderQueue(); return; }
-    var item = ordered[0];
-    servingId = item.id; item.status = "serving"; renderQueue();
-    var wait = (item.fast || item.flood) ? 80 : (pq.length > 3 ? 80 : 450);  // seeded/flood drain 80ms/item; single prompt ~450ms
-    setTimeout(function(){
+/* Synchronous processor: the demo result must never depend on timers
+   (background tabs / throttled timers previously left prompts "waiting"
+   forever). Drain the whole heap now, highest priority first. The loop is
+   bounded by the queue length and guarded against re-entry. */
+var draining = false;
+function drainQueue(){
+  if (draining) return;
+  draining = true; processorOn = true;
+  try {
+    var guard = 0;
+    while (pq.length && guard++ < 10000){
+      var item = queueOrder()[0];
       pq = pq.filter(function(x){ return x.id !== item.id; });
-      servingId = null; renderQueue();
+      servingId = item.id; item.status = "serving";
       if (item.onDone) item.onDone(item);
-      step();
-    }, wait);
-  })();
+    }
+  } finally {
+    draining = false; processorOn = false; servingId = null; renderQueue();
+  }
 }
 
 /* ---------------- simulated model answers ---------------- */
@@ -908,19 +911,14 @@ function submitRequest(user, prompt, opts){
     session.hits++; renderSession(); renderCache();
     logEvent("hit", "Request #" + id + " (User " + user + ") cache HIT: \"" + norm(prompt) +
       "\" — answered in 2 ms, saved Rs " + BENCH.costPerModelCallRs);
-    setTimeout(function(){
-      if (opts.onResult) opts.onResult({status:"hit", id:id, user:user, prompt:prompt,
-        answer:hit.answer, hits:hit.hits, latencyMs:2, rateCount:rate.count});
-    }, 25);   // cache hit: near-instant
+    if (opts.onResult) opts.onResult({status:"hit", id:id, user:user, prompt:prompt,
+      answer:hit.answer, hits:hit.hits, latencyMs:2, rateCount:rate.count});
     return;
   }
   var prio = opts.priority ? {priority:opts.priority, reason:opts.priorityReason || "assigned by gateway"}
                            : assignPriority(prompt);
   var item = {id:id, user:user, prompt:norm(prompt), priority:prio.priority, flood:!!opts.flood};
-  var position = enqueue(item);
-  logEvent("miss", "Request #" + id + " (User " + user + ") cache MISS: \"" + norm(prompt) +
-    "\" queued at position " + position + " with priority P" + prio.priority);
-  if (opts.onQueued) opts.onQueued({id:id, position:position, priority:prio.priority, reason:prio.reason});
+  var position = 0;
   item.onDone = function(){
     var answer = modelAnswer(prompt);
     var evicted = opts.noCache ? null : cacheStore(prompt, answer);
@@ -932,6 +930,11 @@ function submitRequest(user, prompt, opts){
       priority:prio.priority, reason:prio.reason, position:position,
       latencyMs:simulatedLatencyMs(prompt), rateCount:rate.count, evicted:evicted});
   };
+  position = enqueue(item);
+  logEvent("miss", "Request #" + id + " (User " + user + ") cache MISS: \"" + norm(prompt) +
+    "\" queued at position " + position + " with priority P" + prio.priority);
+  if (opts.onQueued) opts.onQueued({id:id, position:position, priority:prio.priority, reason:prio.reason});
+  if (!opts.defer) drainQueue();   // answer in the same tick — no timer chain
 }
 function renderSession(){
   $("sessHits").textContent = session.hits;
@@ -1045,55 +1048,47 @@ var flooding = false;
 function floodTest(){
   if (flooding) return;
   flooding = true;
-  var btn = $("floodBtn"); btn.disabled = true; btn.textContent = "Flooding… watch the queue";
+  var btn = $("floodBtn"); btn.disabled = true; btn.textContent = "Flooding…";
   var box = $("floodResult"); box.style.display = "block";
-  var total = 30, sent = 0, accepted = 0, blocked = 0, served = 0;
+  var total = 30, accepted = 0, blocked = 0, served = 0, urgentServedFirst = false, serveOrder = [];
   rateWindows[999] = []; rateWindows[42] = [];   // fresh window so the demo is repeatable
   var topics = ["avl tree","heap","graph","hashing","recursion","sorting","queue","stack","trie","linked list"];
-  function update(){
-    box.innerHTML = "<b>Flood test running:</b> User #999 sent <b>" + sent + " / " + total + "</b> requests &middot; " +
-      "accepted <b>" + accepted + "</b> &middot; blocked <b>" + blocked + "</b> &middot; served so far <b>" + served + "</b>";
-  }
-  update();
   logEvent("info", "Flood test started: User 999 sending 30 rapid requests");
-  var timer = setInterval(function(){
-    if (sent >= total){
-      clearInterval(timer);
-      var check = setInterval(function(){
-        if (served + blocked >= total){
-          clearInterval(check); flooding = false;
-          btn.disabled = false; btn.textContent = "Flood Test — 30 rapid requests, one user";
-          box.innerHTML = "<b>Flood contained.</b> User #999 sent 30 requests: <b>" + accepted +
-            "</b> were accepted (rate limit " + BENCH.rateLimitPerMinute + "/min) and <b>" + blocked +
-            "</b> were blocked before reaching the model. Meanwhile the urgent normal user jumped ahead of " +
-            "the low-priority flood in the heap — exactly the benchmark behaviour behind the 621 blocked requests.";
-          logEvent("info", "Flood test finished: " + accepted + " accepted, " + blocked + " blocked");
-        }
-      }, 100);
-      return;
-    }
-    sent++;
+  /* Batch synchronously: enqueue all accepted requests first (deferred),
+     insert the urgent P5 request mid-flood, then drain the heap in one
+     tick so P5 is genuinely served before the P1 flood. No timers. */
+  for (var sent = 1; sent <= total; sent++){
     var prompt = "flood request " + sent + ": explain " + topics[sent % topics.length] + " part " + sent;
     submitRequest(999, prompt, {
-      priority: 1, priorityReason: "flood traffic deprioritised", noCache: true, flood: true,
-      onQueued: function(){ accepted++; update(); },
+      priority: 1, priorityReason: "flood traffic deprioritised", noCache: true, flood: true, defer: true,
+      onQueued: function(){ accepted++; },
       onResult: function(r){
         if (r.status === "blocked"){ blocked++; }
-        else { served++; }
-        update();
+        else { served++; serveOrder.push(r.id); }
       }
     });
     if (sent === 10){
       submitRequest(42, "urgent: explain avl tree before exam", {
+        defer: true,
         onResult: function(r){
-          logEvent("info", "Normal User 42 was served during the flood (priority P5 jumped the queue) — request #" + r.id);
+          urgentServedFirst = (serveOrder.length === 0);
+          serveOrder.push(r.id);
+          logEvent("info", "Normal User 42 served FIRST during the flood (priority P5 jumped the queue) — request #" + r.id);
         }
       });
     }
-    update();
-  }, 55);   // 30 requests sent in ~1.65s; whole flood finishes within ~3s
+  }
+  drainQueue();
+  flooding = false;
+  btn.disabled = false; btn.textContent = "Flood Test — 30 rapid requests, one user";
+  box.innerHTML = "<b>Flood contained.</b> User #999 sent <b>30</b> requests: <b>" + accepted +
+    "</b> accepted (rate limit " + BENCH.rateLimitPerMinute + "/min), <b>" + blocked +
+    "</b> blocked before reaching the model, <b>" + served + "</b> flood requests served. " +
+    "The urgent <b>P5</b> request from User 42 was served <b>" + (urgentServedFirst ? "first" : "ahead of the remaining flood") +
+    "</b>, jumping the low-priority flood in the heap — exactly the benchmark behaviour behind the 621 blocked requests. Queue is now empty.";
+  logEvent("info", "Flood test finished: 30 sent, " + accepted + " accepted, " + blocked + " blocked, urgent P5 served first");
+  renderQueue(); renderSession();
 }
-
 function resetDemo(){
   pq = []; servingId = null; rateWindows = {}; history = [];
   session = {hits:0, misses:0, blocked:0};
@@ -1247,12 +1242,8 @@ function finishStep(title, body){
 }
 function stepAuto(){
   if (!step || step.done) return;
-  clearInterval(stepTimer);
-  stepTimer = setInterval(function(){
-    if (!step || step.done){ clearInterval(stepTimer); stepTimer = null; return; }
-    stepNext();
-  }, 1250);
-  stepNext();
+  var guard = 0;
+  while (step && !step.done && guard++ < 20) stepNext();
 }
 </script>
 
@@ -1376,15 +1367,8 @@ function drawDonut(){
   ctx.fillText("cache hit rate", cx, cy + 26);
 }
 function animateChart(key, draw){
-  var t0 = null;
-  function frame(ts){
-    if (!t0) t0 = ts;
-    var p = Math.min(1, (ts - t0) / 950);
-    chartProgress[key] = 1 - Math.pow(1 - p, 3);
-    draw();
-    if (p < 1) requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
+  chartProgress[key] = 1;   // draw final chart now; no rAF dependence
+  draw();
 }
 function drawAllCharts(){ drawSorting(); drawCacheChart(); drawDonut(); }
 
@@ -1480,21 +1464,12 @@ function runBfs(){
     var cur = queue.shift(); order.push(cur);
     (adj[cur] || []).forEach(function(n){ if (!seen[n]){ seen[n] = true; queue.push(n); } });
   }
-  $("bfsBtn").disabled = true;
-  $("bfsOrder").innerHTML = "";
-  var i = 0;
-  (function tick(){
-    i++;
-    renderGraph(order.slice(0, i));
-    $("bfsOrder").innerHTML = order.slice(0, i).map(function(t, j){
-      return '<span class="chip' + (j === i - 1 ? " visited" : "") + '">' + (j + 1) + ". " + esc(t) + "</span>";
-    }).join("");
-    $("bfsStatus").textContent = i < order.length
-      ? "BFS queue visiting level by level… (" + i + " / " + order.length + ")"
-      : "BFS complete: " + order.join(" → ") + ". Nearest topics are recommended first.";
-    if (i < order.length) setTimeout(tick, 620);
-    else $("bfsBtn").disabled = false;
-  })();
+  renderGraph(order);
+  $("bfsOrder").innerHTML = order.map(function(t, j){
+    return '<span class="chip visited">' + (j + 1) + ". " + esc(t) + "</span>";
+  }).join("");
+  $("bfsStatus").textContent = "BFS complete: " + order.join(" \u2192 ") + ". Nearest topics are recommended first.";
+  $("bfsBtn").disabled = false;
   logEvent("info", "BFS recommendation run from \"" + start + "\": " + order.join(" → "));
 }
 
@@ -1553,18 +1528,11 @@ function runExpression(){
 "use strict";
 /* ================= init ================= */
 function animateCounters(){
+  /* Final values immediately — counters must not depend on rAF/timers. */
   Array.prototype.forEach.call(document.querySelectorAll("[data-count]"), function(el){
     var target = parseFloat(el.getAttribute("data-count"));
     var dec = parseInt(el.getAttribute("data-decimals") || "0", 10);
-    var t0 = null;
-    function frame(ts){
-      if (!t0) t0 = ts;
-      var p = Math.min(1, (ts - t0) / 1300);
-      var v = target * (1 - Math.pow(1 - p, 3));
-      el.textContent = dec ? v.toFixed(dec) : fmt(Math.round(v));
-      if (p < 1) requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
+    el.textContent = dec ? target.toFixed(dec) : fmt(Math.round(target));
   });
 }
 function seedLiveQueue(){
@@ -1578,6 +1546,7 @@ function seedLiveQueue(){
     };
     enqueue(item);
   });
+  drainQueue();   // seeded queue served immediately, panel ends in final state
 }
 function renderAll(){
   seedCache(); renderCache(); renderModules(); renderSession(); renderHistory(); renderRate();
