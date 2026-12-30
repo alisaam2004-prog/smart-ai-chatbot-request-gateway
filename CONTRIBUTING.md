@@ -2,8 +2,8 @@
 
 **DSA Open Ended Lab 2 · BSCS 3rd Semester · Ibadat International University Islamabad**
 
-This repository belongs to the group leader. All 5 group members work in this
-one repository as contributors, each on his own branch. Nobody pushes
+This repository belongs to the group leader. All 6 group members work in this
+one repository as contributors, each on his/her own branch. Nobody pushes
 directly to `main`. Work is merged into `main` only through a Pull Request
 that the owner reviews.
 
@@ -12,10 +12,11 @@ that the owner reviews.
 | Member | Name | Role |
 | --- | --- | --- |
 | Member 1 (Owner) | Muhammad Sameer Ali (`alisaam2004-prog`) | Group leader, integration, final merge |
-| Member 2 | _To be added_ | Contributor |
-| Member 3 | _To be added_ | Contributor |
-| Member 4 | _To be added_ | Contributor |
-| Member 5 | _To be added_ | Contributor |
+| Member 2 | Hammad Babar | Contributor |
+| Member 3 | M Abdullah | Contributor |
+| Member 4 | Musfira Ajmal | Contributor |
+| Member 5 | Saim Anwar | Contributor |
+| Member 6 | Muddasir Iqbal | Contributor |
 
 Names, roll numbers and GitHub usernames are recorded in [TEAM.md](TEAM.md).
 
@@ -24,18 +25,19 @@ Names, roll numbers and GitHub usernames are recorded in [TEAM.md](TEAM.md).
 | Member | Module | Responsibility |
 | --- | --- | --- |
 | Member 1 — Muhammad Sameer Ali | M1 + Integration | Data handling, sorting and searching, final integration of all modules, repository owner |
-| Member 2 | M2 | LRU cache (doubly linked list + hash index) and chat history |
-| Member 3 | M3 | Circular queue, rate limiting, expression evaluation (infix to postfix) |
-| Member 4 | M4 | BST / AVL prefix suggestions and heap-based priority queue |
-| Member 5 | M5 + M6 | Topic graph with BFS, frontend dashboard, testing |
+| Member 2 — Hammad Babar | M2 | LRU cache (doubly linked list + hash index) and chat history |
+| Member 3 — M Abdullah | M3 | Circular queue and rate limiting |
+| Member 4 — Musfira Ajmal | M4 | BST / AVL prefix suggestions |
+| Member 5 — Saim Anwar | M5 | Heap-based priority queue and topic graph with BFS |
+| Member 6 — Muddasir Iqbal | M6 | Frontend dashboard, testing and presentation |
 
 Every member must:
 
-1. Upload his own module work through his own branch and Pull Request
-   (commits must come from his own GitHub account, so contribution history
+1. Upload his own module work through his/her own branch and Pull Request
+   (commits must come from his/her own GitHub account, so contribution history
    is visible).
-2. Write his own individual section in the report for the module he built.
-3. Be able to explain and demonstrate his module in the viva / live demo,
+2. Write his own individual section in the report for the module he/she built.
+3. Be able to explain and demonstrate his/her module in the viva / live demo,
    including small live changes if the instructor asks.
 
 ## Golden Rules
@@ -63,14 +65,14 @@ Examples:
 
 ```
 sameer/m1-sorting-searching
-member2/m2-lru-cache
-member3/m3-rate-limit
-member4/m4-avl-tree
-member5/m6-dashboard
+hammad/m2-lru-cache
+abdullah/m3-rate-limit
+musfira/m4-avl-tree
+saim/m5-heap-graph
+muddasir/m6-dashboard
 ```
 
-Use your own first name (lowercase, no spaces) instead of `member2` etc.
-once names are finalised in TEAM.md.
+Use your own first name (lowercase, no spaces) as shown above.
 
 ## Step-by-Step Workflow
 
@@ -86,7 +88,7 @@ cd smart-ai-chatbot-request-gateway
 ```bash
 git checkout main
 git pull origin main
-git checkout -b member2/m2-lru-cache
+git checkout -b hammad/m2-lru-cache
 ```
 
 ### 3. Do your work and test it
@@ -118,7 +120,7 @@ git commit -m "M2: add LRU cache eviction on capacity limit"
 ### 5. Push your branch
 
 ```bash
-git push -u origin member2/m2-lru-cache
+git push -u origin hammad/m2-lru-cache
 ```
 
 ### 6. Open a Pull Request
@@ -158,7 +160,7 @@ git pull origin main
 1. Pull the latest `main` into your branch:
 
    ```bash
-   git checkout member2/m2-lru-cache
+   git checkout hammad/m2-lru-cache
    git pull origin main
    ```
 
@@ -171,8 +173,8 @@ git pull origin main
 ## Report and Viva Responsibility
 
 - Each member writes his own individual report section for his module and
-  commits it through his own branch like code.
+  commits it through his/her own branch like code.
 - Each member prepares his own module for the viva and live demo:
-  how it works, its time complexity, and one small change he can make live.
+  how it works, its time complexity, and one small change he/she can make live.
 - The final report, presentation and Classroom submission are integrated
   by the owner after all Pull Requests are merged.
