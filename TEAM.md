@@ -1,4 +1,6 @@
-# Team — Smart AI Chatbot Request Gateway
+# HexaCoders — Team
+
+**Project:** Smart AI Chatbot Request Gateway
 
 **DSA Open Ended Lab 2 · BSCS 3rd Semester · Ibadat International University Islamabad**
 **Course Instructor:** Miss Faiza Rafique · **Lab Instructor:** Mr. Muhammad Usman Ghani

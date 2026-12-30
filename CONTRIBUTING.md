@@ -1,8 +1,10 @@
-# Contributing Guide — Smart AI Chatbot Request Gateway
+# Contributing Guide — HexaCoders
+
+**Project:** Smart AI Chatbot Request Gateway
 
 **DSA Open Ended Lab 2 · BSCS 3rd Semester · Ibadat International University Islamabad**
 
-This repository belongs to the group leader. All 6 group members work in this
+This repository belongs to HexaCoders, maintained by the group leader. All 6 group members work in this
 one repository as contributors, each on his/her own branch. Nobody pushes
 directly to `main`. Work is merged into `main` only through a Pull Request
 that the owner reviews.

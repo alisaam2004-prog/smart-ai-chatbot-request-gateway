@@ -1,4 +1,4 @@
-# Smart AI Chatbot Request Gateway
+# HexaCoders — Smart AI Chatbot Request Gateway
 
 **Data Structures (BAI/BCS-6105) — Open-Ended Lab 2**
 
@@ -12,7 +12,8 @@ the core logic.
 
 | | |
 |---|---|
-| **Student** | Muhammad Sameer Ali (5112325020) |
+| **Group** | HexaCoders (6 members) |
+| **Group Leader** | Muhammad Sameer Ali (5112325020) |
 | **Program** | BSCS, 3rd Semester |
 | **University** | Ibadat International University Islamabad |
 | **Course Instructor** | Miss Faiza Rafique |
